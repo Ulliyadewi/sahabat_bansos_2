@@ -1,0 +1,10 @@
+.database-error {
+  padding:36px;
+  background:#f5f3ff;
+  color:#29264a;
+  font-family:Arial,sans-serif;
+}
+
+.database-error-detail {
+  color:#786f8e;
+}

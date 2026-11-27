@@ -1,0 +1,192 @@
+.application-form {
+  display: grid;
+  gap: 18px;
+}
+
+.application-form label {
+  display: grid;
+  gap: 7px;
+}
+
+.application-form input,
+.application-form textarea {
+  width: 100%;
+  min-width: 0;
+}
+
+.form-section-title {
+  margin: 8px 0 -6px;
+  color: var(--ink);
+  font-size: 15px;
+}
+
+.applicant-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.applicant-form-grid .field-wide {
+  grid-column: 1 / -1;
+}
+
+.optional-label {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.applicant-data-table {
+  margin-bottom: 18px;
+}
+
+.applicant-data-table th {
+  width: 17%;
+  white-space: nowrap;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.applicant-data-table td {
+  min-width: 20%;
+}
+
+.conclusion-table {
+  margin: 18px 0;
+}
+
+.conclusion-table td {
+  vertical-align: top;
+}
+
+.analysis-prompt {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+}
+
+.analysis-prompt p {
+  margin-bottom: 14px;
+}
+
+.analysis-prompt .action-row {
+  margin: 0;
+}
+
+.admin-application-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: flex-start;
+}
+
+.reject-details,
+.user-result-details {
+  position: relative;
+}
+
+.reject-details summary,
+.user-result-details summary {
+  cursor: pointer;
+  list-style: none;
+}
+
+.reject-details summary::-webkit-details-marker,
+.user-result-details summary::-webkit-details-marker {
+  display: none;
+}
+
+.reject-reason-form {
+  display: grid;
+  gap: 10px;
+  min-width: 240px;
+  max-width: 320px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface, #fff);
+  box-shadow: 0 8px 24px rgb(22 34 51 / 12%);
+}
+
+.reject-reason-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+}
+
+.reject-reason-form textarea {
+  width: 100%;
+  resize: vertical;
+}
+
+.user-result-details {
+  min-width: 220px;
+}
+
+.user-result-details[open] {
+  display: grid;
+  gap: 12px;
+  min-width: min(520px, 70vw);
+}
+
+.result-block {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+  white-space: normal;
+}
+
+.result-block p {
+  margin: 5px 0 0;
+}
+
+.matched-facts {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.auto-priority {
+  padding: 12px;
+  border-left: 3px solid var(--accent, #24856b);
+  background: var(--bg);
+}
+
+@media (max-width: 700px) {
+  .user-result-details[open] {
+    min-width: 0;
+    max-width: 75vw;
+  }
+
+  .reject-reason-form {
+    min-width: min(240px, 70vw);
+  }
+}
+
+@media (max-width: 700px) {
+  .applicant-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .applicant-form-grid .field-wide {
+    grid-column: auto;
+  }
+
+  .applicant-data-table table,
+  .applicant-data-table tbody,
+  .applicant-data-table tr {
+    display: block;
+    width: 100%;
+  }
+
+  .applicant-data-table th,
+  .applicant-data-table td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    white-space: normal;
+  }
+
+  .applicant-data-table th {
+    padding-bottom: 2px;
+  }
+}

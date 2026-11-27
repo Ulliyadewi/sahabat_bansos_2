@@ -1,0 +1,165 @@
+/* ==========================================================
+   layout.css — Kerangka aplikasi: sidebar, topbar, user pill
+   ========================================================== */
+.app-shell {
+  min-height:100vh;
+  display:grid;
+  grid-template-columns:245px minmax(0,1fr);
+}
+
+.sidebar {
+  background:#fff;
+  border-right:1px solid var(--line);
+  padding:28px 17px;
+  display:flex;
+  flex-direction:column;
+  min-height:100vh;
+  position:sticky;
+  top:0;
+  height:100vh;
+}
+
+.sidebar .brand {
+  padding:0 9px;
+  margin-bottom:48px;
+  font-size:15px;
+}
+
+.side-caption {
+  font-size:9px;
+  letter-spacing:1.7px;
+  color:#a19cb7;
+  font-weight:800;
+  padding:0 12px;
+  margin-bottom:12px;
+}
+
+.sidebar nav {
+  display:grid;
+  gap:5px;
+}
+
+.nav-link {
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:12px 13px;
+  border-radius:10px;
+  font-size:12px;
+  color:#77728f;
+  font-weight:600;
+  border:0;
+  background:transparent;
+  text-align:left;
+  width:100%;
+}
+
+.nav-link span {
+  font-size:17px;
+  width:18px;
+  text-align:center;
+}
+
+.nav-link:hover, .nav-link.active {
+  color:var(--purple);
+  background:var(--soft);
+}
+
+.sidebar-bottom {
+  margin-top:auto;
+}
+
+.help-box {
+  background:#f7f5ff;
+  border:1px solid #ebe6ff;
+  border-radius:14px;
+  padding:17px;
+  margin:15px 3px 17px;
+}
+
+.help-box strong {
+  font-size:12px;
+}
+
+.help-box p {
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.6;
+  margin:8px 0 0;
+}
+
+.logout {
+  border-top:1px solid var(--line);
+  border-radius:0;
+  padding-top:18px;
+}
+
+.main-area {
+  min-width:0;
+  padding:0 35px 22px;
+  max-width:1600px;
+  width:100%;
+  margin:0 auto;
+}
+
+.topbar {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:20px;
+  padding:27px 0 24px;
+  margin-bottom:8px;
+}
+
+.breadcrumb {
+  font-size:10px;
+  color:#9994b0;
+  margin-bottom:10px;
+}
+
+.breadcrumb span {
+  padding:0 7px;
+  color:#c8c3d8;
+}
+
+.topbar h1 {
+  font-size:23px;
+  letter-spacing:-.8px;
+  margin:0;
+}
+
+.user-pill {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:30px;
+  padding:7px 14px 7px 7px;
+}
+
+.avatar {
+  display:grid;
+  place-items:center;
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  background:#ebe7ff;
+  color:var(--purple);
+  font-weight:800;
+}
+
+.user-pill strong, .user-pill small {
+  display:block;
+}
+
+.user-pill strong {
+  font-size:11px;
+}
+
+.user-pill small {
+  font-size:10px;
+  color:var(--muted);
+  margin-top:3px;
+}
+

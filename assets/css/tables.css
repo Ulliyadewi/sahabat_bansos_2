@@ -1,0 +1,191 @@
+/* ==========================================================
+   tables.css — Tabel, status badge, aksi
+   ========================================================== */
+.table-wrap {
+  width:100%;
+  overflow:auto;
+}
+
+table {
+  border-collapse:collapse;
+  width:100%;
+  min-width:730px;
+  text-align:left;
+}
+
+th {
+  font-size:9px;
+  text-transform:uppercase;
+  letter-spacing:1px;
+  color:#a19cb7;
+  font-weight:800;
+  padding:12px 12px;
+  border-bottom:1px solid var(--line);
+  white-space:nowrap;
+}
+
+td {
+  padding:15px 12px;
+  font-size:11px;
+  border-bottom:1px solid #f2f0f8;
+  color:#625e7d;
+  vertical-align:middle;
+}
+
+tbody tr:last-child td {
+  border-bottom:0;
+}
+
+td strong {
+  display:block;
+  font-size:11px;
+  color:var(--ink);
+}
+
+.cell-sub {
+  display:block;
+  font-size:10px;
+  color:#a29db6;
+  margin-top:5px;
+}
+
+.address-cell {
+  max-width:220px;
+  min-width:150px;
+  line-height:1.6;
+}
+
+.status {
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:6px 9px;
+  border-radius:7px;
+  font-size:9px;
+  font-weight:800;
+  white-space:nowrap;
+}
+
+.status.success {
+  color:#27795d;
+  background:#e8f7ef;
+}
+
+.status.info {
+  color:#4c72b6;
+  background:#edf3ff;
+}
+
+.status.warning {
+  color:#a66a1e;
+  background:#fff1dc;
+}
+
+.status.danger {
+  color:#b54b5b;
+  background:#fff0f2;
+}
+
+.status.muted {
+  color:#807a9b;
+  background:#f1eff7;
+}
+
+.actions {
+  white-space:normal;
+  min-width:150px;
+}
+
+.actions form {
+  display:inline;
+}
+
+.admin-application-actions {
+  display:flex;
+  align-items:flex-start;
+  gap:7px;
+}
+
+.application-details summary,
+.admin-application-actions summary {
+  cursor:pointer;
+  list-style:none;
+}
+
+.application-details summary::-webkit-details-marker,
+.admin-application-actions summary::-webkit-details-marker {
+  display:none;
+}
+
+.application-details[open] {
+  display:grid;
+  gap:12px;
+  min-width:min(440px,65vw);
+  white-space:normal;
+}
+
+.admin-application-actions details {
+  position:relative;
+}
+
+.reject-reason-form {
+  display:grid;
+  position:absolute;
+  z-index:5;
+  top:calc(100% + 6px);
+  right:0;
+  padding:14px;
+  border:1px solid var(--line);
+  border-radius:10px;
+  background:#fff;
+  box-shadow:var(--shadow);
+}
+
+.reject-reason-form>strong {
+  font-size:11px;
+}
+
+.reject-reason-form textarea {
+  width:100%;
+  border:1px solid #e4e0f0;
+  border-radius:8px;
+  padding:9px;
+  resize:vertical;
+}
+
+.result-reason p {
+  margin:5px 0 0;
+  line-height:1.6;
+}
+
+.application-details .table-wrap {
+  max-width:65vw;
+}
+
+.empty {
+  text-align:center;
+  padding:38px;
+  color:var(--muted);
+}
+
+@media(max-width:700px) {
+  .application-details[open] {
+    min-width:0;
+  }
+
+  .application-details .table-wrap {
+    max-width:70vw;
+  }
+
+  .reject-reason-form {
+    position:fixed;
+    top:50%;
+    left:50%;
+    right:auto;
+    width:min(340px,90vw);
+    max-height:80vh;
+    overflow:auto;
+    transform:translate(-50%,-50%);
+  }
+}
+

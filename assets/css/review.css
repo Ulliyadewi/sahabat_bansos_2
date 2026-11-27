@@ -1,0 +1,97 @@
+/* ==========================================================
+   review.css — Halaman tinjauan admin/pakar
+   ========================================================== */
+.result-panel {
+  display:grid;
+  grid-template-columns:1fr 1fr 2.5fr;
+  gap:15px;
+  background:#faf9fe;
+  border:1px solid #efecf8;
+  border-radius:13px;
+  padding:18px;
+  margin-bottom:18px;
+}
+
+.result-code {
+  font-size:22px;
+  color:var(--purple);
+  letter-spacing:-1px;
+}
+
+.result-panel strong {
+  font-size:12px;
+}
+
+.result-reason p {
+  color:#6f6a8a;
+  font-size:11px;
+  line-height:1.7;
+  margin-bottom:0;
+}
+
+.empty-state {
+  text-align:center;
+  background:#faf9fe;
+  border:1px dashed #ded9f2;
+  border-radius:13px;
+  padding:28px;
+}
+
+.empty-icon {
+  font-size:25px;
+  color:var(--purple);
+  margin-bottom:9px;
+}
+
+.empty-state h3 {
+  font-size:14px;
+  margin-bottom:7px;
+}
+
+.empty-state p {
+  font-size:11px;
+  color:var(--muted);
+  margin-bottom:0;
+}
+
+.action-row {
+  margin:15px 0 0;
+}
+
+.review-actions {
+  margin:15px 0 20px;
+}
+
+.review-spaced {
+  margin-top:18px;
+}
+
+.review-note {
+  margin-top:14px;
+}
+
+.review-note-inactive {
+  margin-top:16px;
+}
+
+.decision-form {
+  border-top:1px solid var(--line);
+  padding-top:19px;
+  margin-top:19px;
+  display:grid;
+  gap:15px;
+}
+
+.decision-form select, .decision-form textarea {
+  font-size:11px;
+}
+
+.decision-buttons {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.answer-table {
+  margin-top:17px;
+}

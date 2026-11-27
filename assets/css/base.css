@@ -1,0 +1,71 @@
+/* ==========================================================
+   base.css — Dasar: font, variabel warna, reset, tipografi
+   ========================================================== */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --ink:#29264a;
+  --muted:#827e9e;
+  --line:#e9e6f4;
+  --bg:#f8f7fc;
+  --purple:#6c59d9;
+  --purple2:#8c7df0;
+  --soft:#f0edff;
+  --white:#fff;
+  --orange:#dd9341;
+  --blue:#4d85c6;
+  --red:#cc5e67;
+  --shadow:0 10px 32px rgba(48,36,99,.06);
+}
+
+* {
+  box-sizing:border-box;
+}
+
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:'DM Sans',Arial,sans-serif;
+  font-size:14px;
+}
+
+h1, h2, h3, strong {
+  font-family:'Manrope','DM Sans',sans-serif;
+}
+
+h1, h2, h3, p {
+  margin-top:0;
+}
+
+a {
+  color:inherit;
+  text-decoration:none;
+}
+
+button, input, select, textarea {
+  font:inherit;
+}
+
+button {
+  cursor:pointer;
+}
+
+.muted-text {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.65;
+}
+
+.tiny {
+  font-size:10px;
+}
+
+code {
+  font-family:Consolas,monospace;
+  background:#f4f2fb;
+  padding:2px 5px;
+  border-radius:4px;
+  font-size:.92em;
+}
+

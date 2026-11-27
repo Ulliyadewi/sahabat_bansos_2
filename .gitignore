@@ -1,0 +1,10 @@
+# Credentials
+config.local.php
+.env
+.env.*
+!.env.example
+
+# Local/editor/runtime
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,117 @@
+/* ==========================================================
+   forms.css — Input, select, textarea, label form umum
+   ========================================================== */
+.stack {
+  display:grid;
+  gap:16px;
+  margin-top:28px;
+}
+
+.stack label,
+.application-form label,
+.survey-field label,
+.decision-form label {
+  display:grid;
+  gap:8px;
+  font-size:12px;
+  font-weight:700;
+}
+
+.stack input,
+.application-form textarea,
+.survey-field select,
+.note-input,
+.decision-form select,
+.decision-form textarea {
+  width:100%;
+  border:1px solid #e4e0f0;
+  border-radius:10px;
+  padding:12px 13px;
+  background:#fff;
+  color:var(--ink);
+  outline:0;
+  transition:border .2s,box-shadow .2s;
+}
+
+.stack input:focus,
+.application-form textarea:focus,
+.survey-field select:focus,
+.note-input:focus,
+.decision-form select:focus,
+.decision-form textarea:focus {
+  border-color:var(--purple2);
+  box-shadow:0 0 0 3px #6c59d91a;
+}
+
+.application-form {
+  display:grid;
+  gap:15px;
+  max-width:700px;
+}
+
+.applicant-form-grid {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:15px;
+}
+
+.applicant-form-grid .field-wide {
+  grid-column:1 / -1;
+}
+
+.application-form input {
+  width:100%;
+  border:1px solid #e4e0f0;
+  border-radius:10px;
+  padding:12px 13px;
+  background:#fff;
+  color:var(--ink);
+}
+
+.application-form input:focus {
+  border-color:var(--purple2);
+  box-shadow:0 0 0 3px #6c59d91a;
+  outline:0;
+}
+
+.optional-label {
+  color:var(--muted);
+  font-size:11px;
+  font-weight:400;
+}
+
+.reason-options {
+  display:grid;
+  gap:8px;
+}
+
+.reason-options label {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-weight:500;
+}
+
+.reason-options input {
+  width:auto;
+}
+
+.reject-reason-form {
+  display:grid;
+  gap:12px;
+  min-width:250px;
+}
+
+.application-form textarea, .decision-form textarea {
+  resize:vertical;
+}
+
+@media(max-width:700px) {
+  .applicant-form-grid {
+    grid-template-columns:1fr;
+  }
+  .applicant-form-grid .field-wide {
+    grid-column:auto;
+  }
+}
+

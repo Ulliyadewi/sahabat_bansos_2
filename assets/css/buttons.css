@@ -1,0 +1,52 @@
+/* ==========================================================
+   buttons.css — Tombol (.btn)
+   ========================================================== */
+.btn {
+  border:0;
+  border-radius:10px;
+  padding:11px 16px;
+  font-weight:700;
+  font-size:12px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  transition:transform .15s,background .15s;
+  white-space:nowrap;
+}
+
+.btn:hover {
+  transform:translateY(-1px);
+}
+
+.btn.primary {
+  background:var(--purple);
+  color:#fff;
+}
+
+.btn.primary:hover {
+  background:#5945c8;
+}
+
+.btn.secondary {
+  background:var(--soft);
+  color:var(--purple);
+}
+
+.btn.danger-outline {
+  background:#fff3f4;
+  color:#bd4d5a;
+  border:1px solid #f3d1d5;
+}
+
+.btn.full {
+  width:100%;
+  padding:14px;
+}
+
+.btn.tiny {
+  padding:8px 10px;
+  border-radius:8px;
+  font-size:11px;
+}
+

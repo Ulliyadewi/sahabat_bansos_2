@@ -1,0 +1,68 @@
+/* ==========================================================
+   rules.css — Halaman basis aturan
+   ========================================================== */
+.rules-list {
+  display:grid;
+  gap:13px;
+}
+
+.rule-card {
+  border:1px solid #eeeaf7;
+  border-radius:13px;
+  padding:17px;
+}
+
+.rule-top {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:11px;
+}
+
+.rule-card h3 {
+  font-size:13px;
+  margin-bottom:14px;
+}
+
+.rule-conditions {
+  display:flex;
+  gap:7px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+
+.condition-chip {
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  background:#f8f7fc;
+  border:1px solid #eeebf7;
+  border-radius:7px;
+  padding:7px 9px;
+  color:#5f5a7d;
+  font-size:10px;
+}
+
+.condition-chip em {
+  font-style:normal;
+  font-weight:800;
+  color:var(--purple);
+}
+
+.logic-word {
+  font-size:9px;
+  color:#9993b0;
+}
+
+.rule-conclusion {
+  border-top:1px solid #f1eef8;
+  margin:14px 0 0;
+  padding-top:13px;
+  font-size:11px;
+  color:var(--muted);
+}
+
+.rule-conclusion strong {
+  color:var(--purple);
+}
+

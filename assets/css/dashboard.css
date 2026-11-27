@@ -1,0 +1,135 @@
+/* ==========================================================
+   dashboard.css — Dashboard: banner sambutan, kartu statistik, content-card
+   ========================================================== */
+.welcome-banner {
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:27px 31px;
+  border-radius:18px;
+  color:#fff;
+  background:linear-gradient(115deg,#4937ac 0%,#6c59d9 62%,#8c7df0 100%);
+  margin-bottom:20px;
+}
+
+.welcome-banner .eyebrow {
+  color:#d8d1ff;
+}
+
+.welcome-banner h2 {
+  font-size:24px;
+  letter-spacing:-.7px;
+  margin-bottom:9px;
+}
+
+.welcome-banner p:not(.eyebrow) {
+  font-size:12px;
+  color:#e5e1ff;
+  margin-bottom:0;
+  max-width:540px;
+  line-height:1.7;
+}
+
+.banner-mark {
+  position:absolute;
+  right:35px;
+  top:50%;
+  transform:translateY(-50%) rotate(9deg);
+  font:800 75px 'Manrope',sans-serif;
+  color:#fff1;
+  letter-spacing:-5px;
+}
+
+.stats-grid {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px;
+  margin-bottom:23px;
+}
+
+.stat-card {
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:15px;
+  padding:17px 20px;
+  display:grid;
+  grid-template-columns:40px 1fr;
+  column-gap:12px;
+  align-items:center;
+}
+
+.stat-icon {
+  width:39px;
+  height:39px;
+  border-radius:12px;
+  display:grid;
+  place-items:center;
+  font-size:18px;
+  grid-row:span 2;
+}
+
+.stat-icon.purple {
+  background:#eeeaff;
+  color:var(--purple);
+}
+
+.stat-icon.orange {
+  background:#fff1df;
+  color:var(--orange);
+}
+
+.stat-icon.blue {
+  background:#e9f2ff;
+  color:var(--blue);
+}
+
+.stat-label {
+  font-size:11px;
+  color:var(--muted);
+}
+
+.stat-card strong {
+  font-size:26px;
+  line-height:1.15;
+  margin-top:6px;
+}
+
+.stat-card small {
+  font-size:10px;
+  color:#a19cb7;
+  grid-column:2;
+  margin-top:5px;
+}
+
+.content-card {
+  background:#fff;
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:23px;
+  margin-bottom:20px;
+  box-shadow:0 4px 14px #35266b04;
+}
+
+.section-heading {
+  display:flex;
+  justify-content:space-between;
+  gap:20px;
+  align-items:center;
+  margin-bottom:20px;
+}
+
+.section-heading h2 {
+  font-size:17px;
+  letter-spacing:-.45px;
+  margin-bottom:6px;
+}
+
+.section-heading p:not(.eyebrow) {
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.7;
+  margin-bottom:0;
+}
+
