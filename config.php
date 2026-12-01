@@ -10,11 +10,11 @@ if (is_file($localConfig)) {
     require $localConfig;
 }
 
-$dbHost = $dbHost ?? (getenv('SUPABASE_DB_HOST') ?: '');
-$dbPort = (int)($dbPort ?? (getenv('SUPABASE_DB_PORT') ?: 5432));
-$dbName = $dbName ?? (getenv('SUPABASE_DB_NAME') ?: 'postgres');
-$dbUser = $dbUser ?? (getenv('SUPABASE_DB_USER') ?: '');
-$dbPass = $dbPass ?? (getenv('SUPABASE_DB_PASSWORD') ?: '');
+$dbHost = 'aws-1-ap-south-1.pooler.supabase.com';
+$dbPort = 5432;
+$dbName = 'postgres';
+$dbUser = 'postgres.clryoykqngxzdufbfofu';
+$dbPass = 'PakarBansos26_';
 
 if ($dbHost === '' || $dbUser === '' || $dbPass === '') {
     http_response_code(500);
