@@ -18,10 +18,7 @@ $dbPass = 'PakarBansos26_';
 
 if ($dbHost === '' || $dbUser === '' || $dbPass === '') {
     http_response_code(500);
-    exit(
-        'Konfigurasi Supabase belum lengkap. Salin config.local.example.php menjadi ' .
-        'config.local.php, lalu isi host, port, database, username, dan password Supabase.'
-    );
+    exit('Konfigurasi database belum lengkap. Periksa Environment Variables.');
 }
 
 try {
@@ -37,13 +34,11 @@ try {
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
         PDO::ATTR_EMULATE_PREPARES => false,
     ]);
+
 } catch (PDOException $e) {
     http_response_code(500);
     error_log('Supabase connection error: ' . $e->getMessage());
-    echo '<!doctype html><html lang="id"><meta charset="utf-8"><title>Koneksi Supabase</title>';
-    echo '<body style="font-family:Arial,sans-serif;padding:36px">';
-    echo '<h1>Database Supabase belum terhubung</h1>';
-    echo '<p>Periksa konfigurasi pada <code>config.local.php</code>, kredensial database, jaringan, dan ekstensi PHP <code>pdo_pgsql</code>.</p>';
-    echo '</body></html>';
+
+    echo 'Database tidak dapat dihubungkan. Periksa konfigurasi koneksi.';
     exit;
 }
