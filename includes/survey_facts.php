@@ -134,6 +134,42 @@ function priority_from_score(int $score): string {
     return 'PRI' . str_pad((string)$number, 2, '0', STR_PAD_LEFT);
 }
 
+/**
+ * Status prioritas bantuan berdasarkan keputusan pengembangan Sahabat Bansos.
+ * P7-P10 tidak masuk kelompok prioritas, tetapi tetap memerlukan tinjauan Admin/Pakar.
+ */
+function priority_assistance_status(?string $priority): array {
+    $priority = strtoupper(trim((string)$priority));
+    if (!preg_match('/^PRI(0[1-9]|10)$/', $priority)) {
+        return [
+            'kode' => 'belum_ditetapkan',
+            'label' => 'Belum dapat ditentukan',
+            'keterangan' => 'Kategori prioritas belum tersedia. Admin/Pakar perlu memeriksa hasil analisis.',
+            'masuk_prioritas' => null,
+            'perlu_tinjauan' => true,
+        ];
+    }
+
+    $number = (int)substr($priority, 3);
+    if ($number <= 6) {
+        return [
+            'kode' => 'prioritas_bantuan',
+            'label' => 'Masuk kelompok prioritas bantuan',
+            'keterangan' => 'Hasil sistem menunjukkan tingkat kerentanan yang termasuk kelompok prioritas. Penetapan penerima tetap memerlukan verifikasi dan keputusan Admin/Pakar sesuai kebijakan bantuan.',
+            'masuk_prioritas' => true,
+            'perlu_tinjauan' => true,
+        ];
+    }
+
+    return [
+        'kode' => 'bukan_prioritas',
+        'label' => 'Tidak masuk kelompok prioritas bantuan',
+        'keterangan' => 'Kategori P7-P10 menunjukkan tingkat kerentanan rendah. Permohonan tidak dimasukkan ke kelompok prioritas bantuan, tetapi tetap dapat ditinjau Admin/Pakar dan tidak otomatis ditolak.',
+        'masuk_prioritas' => false,
+        'perlu_tinjauan' => true,
+    ];
+}
+
 function priority_explanation(array $analysis, array $answers = []): string {
     $score = (float)($analysis['skor_total'] ?? 0);
     $priority = (string)($analysis['kode_prioritas'] ?? 'PRI10');
@@ -171,10 +207,11 @@ function priority_explanation(array $analysis, array $answers = []): string {
         default => 'belum menunjukkan kerentanan yang berarti berdasarkan jawaban survei yang tersedia',
     };
     return sprintf(
-        'Kategori %s berarti rumah tangga %s. Hasil survei menunjukkan perhatian pada %s dengan skor kerentanan %.0f/100. Karena itu, rumah tangga ini diprioritaskan sebagai bahan pertimbangan pemberian bantuan sosial sesuai jenis kebutuhan yang ditemukan; keputusan akhir tetap mengikuti verifikasi Admin/Pakar dan kebijakan pemerintah.',
+        'Kategori %s berarti rumah tangga %s. Hasil survei menunjukkan perhatian pada %s dengan skor kerentanan %.0f/100. %s Keputusan administratif tetap berada pada Admin/Pakar sesuai kebijakan bantuan sosial.',
         $priorityName,
         $meaning,
         $factorText,
-        $score
+        $score,
+        priority_assistance_status($priority)['keterangan']
     );
 }

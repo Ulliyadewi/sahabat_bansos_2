@@ -74,6 +74,25 @@ function action_register(PDO $pdo): void {
     $check->execute([$nik]);
     if ($check->fetchColumn()) throw new RuntimeException('NIK sudah terdaftar pada akun lain.');
 
+    // Satu wilayah administratif desa hanya boleh memiliki satu akun Kepala Desa.
+    // Normalisasi huruf besar/kecil dan spasi mengikuti unique index di PostgreSQL.
+    if ($jenisAkun === 'kepala_desa') {
+        $villageCheck = $pdo->prepare(
+            "SELECT 1 FROM users
+             WHERE jenis_akun='kepala_desa'
+               AND lower(btrim(nama_desa))=lower(btrim(?))
+               AND lower(btrim(kecamatan_desa))=lower(btrim(?))
+               AND lower(btrim(kabupaten_desa))=lower(btrim(?))
+               AND lower(btrim(provinsi_desa))=lower(btrim(?))
+               AND status_verifikasi IN ('menunggu','terverifikasi')
+             LIMIT 1"
+        );
+        $villageCheck->execute([$namaDesa,$kecamatan,$kabupaten,$provinsi]);
+        if ($villageCheck->fetchColumn()) {
+            throw new RuntimeException('Desa tersebut sudah memiliki akun Kepala Desa. Hubungi Admin jika akun perlu diperbarui atau dialihkan.');
+        }
+    }
+
     $status = $jenisAkun === 'kepala_desa' ? 'menunggu' : 'terverifikasi';
     $pdo->beginTransaction();
     try {
@@ -88,6 +107,10 @@ function action_register(PDO $pdo): void {
         $pdo->commit();
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
+        // 23505 = unique_violation PostgreSQL; menangani dua pendaftaran bersamaan.
+        if ($jenisAkun === 'kepala_desa' && $e instanceof PDOException && $e->getCode() === '23505') {
+            throw new RuntimeException('Desa tersebut sudah memiliki akun Kepala Desa. Hubungi Admin jika akun perlu diperbarui atau dialihkan.');
+        }
         throw $e;
     }
 
