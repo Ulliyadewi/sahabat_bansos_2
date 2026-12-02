@@ -84,6 +84,7 @@ function action_register(PDO $pdo): void {
                AND lower(btrim(kecamatan_desa))=lower(btrim(?))
                AND lower(btrim(kabupaten_desa))=lower(btrim(?))
                AND lower(btrim(provinsi_desa))=lower(btrim(?))
+               AND status_verifikasi IN ('menunggu','terverifikasi')
              LIMIT 1"
         );
         $villageCheck->execute([$namaDesa,$kecamatan,$kabupaten,$provinsi]);
