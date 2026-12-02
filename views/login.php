@@ -66,10 +66,7 @@
           function sync(){const head=select.value==='kepala_desa';box.hidden=!head;fields.forEach(el=>el.required=head);}
           select.addEventListener('change',sync);sync();
 
-          const apiHosts=[
-            {base:'https://wilayah.id/api',format:'json'},
-            {base:'https://wilayah.web.id/api',format:'paged'}
-          ];
+          const proxyUrl='api/wilayah.php';
           const province=document.getElementById('reg-provinsi');
           const regency=document.getElementById('reg-kabupaten');
           const district=document.getElementById('reg-kecamatan');
@@ -84,40 +81,20 @@
             rows.forEach(row=>{const opt=document.createElement('option');opt.value=row.name;opt.textContent=row.name;opt.dataset.code=row.code;el.appendChild(opt);});
             el.disabled=rows.length===0;
           }
-          async function request(url){
-            const controller=new AbortController();
-            const timer=window.setTimeout(()=>controller.abort(),12000);
-            try{
-              const response=await fetch(url,{mode:'cors',cache:'no-store',headers:{Accept:'application/json'},signal:controller.signal});
-              if(!response.ok)throw new Error('HTTP '+response.status);
-              return await response.json();
-            }finally{window.clearTimeout(timer);}
-          }
           async function load(level,code){
-            let lastError;
-            for(const host of apiHosts){
-              try{
-                const path={
-                  provinces:host.format==='json'?'/provinces.json':'/provinces?limit=100&page=1',
-                  regencies:host.format==='json'?'/regencies/'+encodeURIComponent(code)+'.json':'/regencies/'+encodeURIComponent(code)+'?limit=100&page=1',
-                  districts:host.format==='json'?'/districts/'+encodeURIComponent(code)+'.json':'/districts/'+encodeURIComponent(code)+'?limit=100&page=1',
-                  villages:host.format==='json'?'/villages/'+encodeURIComponent(code)+'.json':'/villages/'+encodeURIComponent(code)+'?limit=100&page=1'
-                }[level];
-                const payload=await request(host.base+path);
-                if(!Array.isArray(payload.data))throw new Error('Format respons API tidak sesuai');
-                let rows=payload.data;
-                if(host.format==='paged'&&Number(payload.meta?.totalPages||1)>1){
-                  for(let page=2;page<=Number(payload.meta.totalPages);page++){
-                    const next=await request(host.base+path.replace('page=1','page='+page));
-                    if(Array.isArray(next.data))rows=rows.concat(next.data);
-                  }
-                }
-                rows=rows.map(row=>({code:String(row.code),name:String(row.name)}));
-                if(rows.length)return rows;
-                throw new Error('Data wilayah kosong');
-              }catch(error){lastError=error;console.warn('API wilayah gagal:',host.base,error);}
-            }
-            throw lastError||new Error('API wilayah tidak tersedia');
+            const params=new URLSearchParams({level:level});
+            if(code)params.set('code',code);
+            const controller=new AbortController();
+            const timer=window.setTimeout(()=>controller.abort(),25000);
+            try{
+              const response=await fetch(proxyUrl+'?'+params.toString(),{
+                method:'GET',credentials:'same-origin',cache:'no-store',
+                headers:{Accept:'application/json'},signal:controller.signal
+              });
+              const payload=await response.json();
+              if(!response.ok||!payload||!Array.isArray(payload.data))throw new Error(payload?.error||('HTTP '+response.status));
+              return payload.data.map(row=>({code:String(row.code),name:String(row.name)}));
+            }finally{window.clearTimeout(timer);}
           }
           function reset(level){
             const labels=['Pilih provinsi terlebih dahulu','Pilih kabupaten/kota terlebih dahulu','Pilih kecamatan terlebih dahulu'];
