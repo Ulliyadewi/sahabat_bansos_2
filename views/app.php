@@ -942,11 +942,15 @@ $applicationHistory = fetch_application_history($pdo,(int)$application['id_permo
       <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
       <input type="hidden" name="id_permohonan" value="<?= h($application['id_permohonan']) ?>">
 
-      <label>Kode prioritas otomatis</label>
-      <div class="result-code"><?= h($selectedPriority ?: 'Belum tersedia') ?></div>
+      <label>Kategori kerentanan otomatis</label>
+      <div class="result-code"><?= h(preg_replace('/^PRI/', 'P', $selectedPriority) ?: 'Belum tersedia') ?></div>
       <?php if ($totalScore !== null): ?>
+        <div class="result-reason">
+          <strong><?= h($priorityDecision['label']) ?></strong>
+          <p><?= h($priorityDecision['keterangan']) ?></p>
+        </div>
         <p><strong>Total skor kerentanan:</strong> <?= h($totalScore) ?>/100</p>
-        <p><strong>Alasan prioritas:</strong> <?= h($priorityReason) ?></p>
+        <p><strong>Penjelasan hasil:</strong> <?= h($priorityReason) ?></p>
       <?php else: ?>
         <p class="muted-text">Kesimpulan skor belum tersedia. Jalankan ulang Forward Chaining setelah migration database diterapkan.</p>
       <?php endif; ?>
