@@ -1,13 +1,14 @@
 <?php
 /** rules.php — basis pengetahuan dan pengelolaan rule oleh Admin/Pakar. */
 $rules = fetch_rules($pdo);
+$ruleConditionsById = fetch_all_rule_conditions($pdo);
 $allFacts = $pdo->query('SELECT id_fakta,kode_fakta,nama_fakta FROM fakta ORDER BY kode_fakta')->fetchAll();
 $ruleHistory = $pdo->query('SELECT rr.*,u.nama AS nama_aktor,r.kode_rule FROM rule_riwayat rr LEFT JOIN users u ON u.id_user=rr.id_user LEFT JOIN rule r ON r.id_rule=rr.id_rule ORDER BY rr.dibuat_pada DESC,rr.id_riwayat_rule DESC LIMIT 30')->fetchAll();
 ?>
 <section class="content-card">
   <div class="section-heading"><div><p class="eyebrow">KNOWLEDGE BASE</p><h2>Basis aturan</h2><p>Aturan IF–THEN dibaca dari tabel <code>rule</code> dan <code>rule_kondisi</code>. Fakta yang belum diketahui tidak dianggap false.</p></div><span class="pill">Forward Chaining</span></div>
   <div class="rules-list">
-  <?php foreach ($rules as $r): $conds = fetch_rule_conditions($pdo, (int)$r['id_rule']); ?>
+  <?php foreach ($rules as $r): $conds = $ruleConditionsById[(int)$r['id_rule']] ?? []; ?>
     <article class="rule-card"><div class="rule-top"><span class="param-code"><?= h($r['kode_rule']) ?></span><span class="status <?= $r['aktif'] ? 'success' : 'muted' ?>"><?= $r['aktif'] ? 'Aktif' : 'Nonaktif' ?></span></div>
       <h3><?= h($r['nama_rule']) ?></h3><div class="rule-conditions"><?php foreach ($conds as $i=>$cond): ?><span class="condition-chip"><?= h($cond['nama_fakta']) ?> <em><?= h($cond['operator']==='EQUAL'?'=':$cond['operator']) ?> <?= h($cond['nilai_kondisi']) ?></em></span><?php if ($i<count($conds)-1): ?><b class="logic-word"><?= h($cond['operator_logika'] ?? 'AND') ?></b><?php endif; ?><?php endforeach; ?></div>
       <p class="rule-conclusion">Kesimpulan: <strong><?= h($r['conclusion_code']) ?> — <?= h($r['conclusion_name']) ?></strong> · Jenis: <?= h($r['jenis_rule']) ?></p>
