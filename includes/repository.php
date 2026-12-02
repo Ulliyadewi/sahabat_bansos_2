@@ -119,6 +119,22 @@ function fetch_rule_conditions(PDO $pdo, int $ruleId): array {
     return $q->fetchAll();
 }
 
+/** Ambil seluruh kondisi rule dalam satu query untuk menghindari pola N+1. */
+function fetch_all_rule_conditions(PDO $pdo): array {
+    $rows = $pdo->query(
+        'SELECT rk.*,f.kode_fakta,f.nama_fakta
+         FROM rule_kondisi rk
+         JOIN fakta f ON f.id_fakta=rk.id_fakta
+         ORDER BY rk.id_rule,rk.urutan'
+    )->fetchAll();
+
+    $grouped = [];
+    foreach ($rows as $row) {
+        $grouped[(int)$row['id_rule']][] = $row;
+    }
+    return $grouped;
+}
+
 function count_status(PDO $pdo, string $where, array $params = []): int {
     $q = $pdo->prepare("SELECT COUNT(*) FROM permohonan p {$where}");
     $q->execute($params);
