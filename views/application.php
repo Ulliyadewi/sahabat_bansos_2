@@ -47,7 +47,7 @@ $isVillage = ($user['jenis_akun'] ?? 'warga') === 'kepala_desa';
             <option value="">Pilih kecamatan terlebih dahulu</option>
           </select>
         </label>
-        <p id="wilayah-status" class="field-wide tiny muted-text" role="status" aria-live="polite">Menghubungkan ke layanan data wilayah Indonesia...</p>
+        <div class="field-wide"><p id="wilayah-status" class="tiny muted-text" role="status" aria-live="polite">Menghubungkan ke layanan data wilayah Indonesia...</p><button id="wilayah-retry" class="btn secondary tiny" type="button" hidden>Coba Lagi</button></div>
       <?php endif; ?>
       <label>Kode pos (wajib)<input name="kode_pos" maxlength="5" pattern="[0-9]{5}" inputmode="numeric" required></label>
       <label class="field-wide">Alasan pengajuan<textarea name="alasan_pengajuan" rows="4" maxlength="1000" placeholder="Jelaskan kondisi atau kebutuhan yang menjadi alasan pengajuan bantuan." required></textarea></label>
@@ -61,12 +61,16 @@ $isVillage = ($user['jenis_akun'] ?? 'warga') === 'kepala_desa';
 (function () {
   'use strict';
 
-  const apiBase = 'https://wilayah.id/api';
+  const apiHosts = [
+    { base: 'https://wilayah.id/api', format: 'wilayah-id' },
+    { base: 'https://wilayah.web.id/api', format: 'wilayah-web' }
+  ];
   const province = document.getElementById('wilayah-provinsi');
   const regency = document.getElementById('wilayah-kabupaten');
   const district = document.getElementById('wilayah-kecamatan');
   const village = document.getElementById('wilayah-desa');
   const status = document.getElementById('wilayah-status');
+  const retry = document.getElementById('wilayah-retry');
   const selects = [province, regency, district, village];
 
   function setOptions(select, items, placeholder) {
@@ -86,14 +90,70 @@ $isVillage = ($user['jenis_akun'] ?? 'warga') === 'kepala_desa';
     select.disabled = items.length === 0;
   }
 
-  async function loadRegions(url) {
-    const response = await fetch(url, { headers: { Accept: 'application/json' } });
-    if (!response.ok) throw new Error('Layanan wilayah mengembalikan HTTP ' + response.status);
-    const payload = await response.json();
-    if (!payload || !Array.isArray(payload.data)) {
-      throw new Error('Format data wilayah tidak sesuai.');
+  async function fetchJson(url) {
+    const controller = new AbortController();
+    const timeout = window.setTimeout(function () { controller.abort(); }, 12000);
+    try {
+      const response = await fetch(url, {
+        method: 'GET',
+        mode: 'cors',
+        cache: 'no-store',
+        headers: { Accept: 'application/json' },
+        signal: controller.signal
+      });
+      if (!response.ok) throw new Error('HTTP ' + response.status);
+      return await response.json();
+    } finally {
+      window.clearTimeout(timeout);
     }
-    return payload.data;
+  }
+
+  async function loadFromHost(host, level, code) {
+    const paths = {
+      provinces: host.format === 'wilayah-id' ? '/provinces.json' : '/provinces?limit=100&page=1',
+      regencies: host.format === 'wilayah-id'
+        ? '/regencies/' + encodeURIComponent(code) + '.json'
+        : '/regencies/' + encodeURIComponent(code) + '?limit=100&page=1',
+      districts: host.format === 'wilayah-id'
+        ? '/districts/' + encodeURIComponent(code) + '.json'
+        : '/districts/' + encodeURIComponent(code) + '?limit=100&page=1',
+      villages: host.format === 'wilayah-id'
+        ? '/villages/' + encodeURIComponent(code) + '.json'
+        : '/villages/' + encodeURIComponent(code) + '?limit=100&page=1'
+    };
+
+    const first = await fetchJson(host.base + paths[level]);
+    if (!first || !Array.isArray(first.data)) {
+      throw new Error('Format respons API ' + host.format + ' tidak valid.');
+    }
+
+    let rows = first.data;
+    if (host.format === 'wilayah-web' && Number(first.meta?.totalPages || 1) > 1) {
+      const totalPages = Number(first.meta.totalPages);
+      for (let page = 2; page <= totalPages; page++) {
+        const separator = paths[level].includes('?') ? '&' : '?';
+        const next = await fetchJson(host.base + paths[level].replace(/([?&])page=1/, '$1page=' + page));
+        if (Array.isArray(next.data)) rows = rows.concat(next.data);
+      }
+    }
+    return rows.map(function (item) {
+      return { code: String(item.code), name: String(item.name) };
+    });
+  }
+
+  async function loadRegions(level, code) {
+    let lastError;
+    for (const host of apiHosts) {
+      try {
+        const rows = await loadFromHost(host, level, code);
+        if (rows.length) return rows;
+        throw new Error('Daftar wilayah kosong.');
+      } catch (error) {
+        lastError = error;
+        console.warn('Gagal memuat wilayah dari ' + host.base, error);
+      }
+    }
+    throw lastError || new Error('Semua layanan wilayah tidak dapat dihubungi.');
   }
 
   function resetBelow(level) {
@@ -107,18 +167,26 @@ $isVillage = ($user['jenis_akun'] ?? 'warga') === 'kepala_desa';
     }
   }
 
-  function manualFallback() {
-    selects.forEach(function (select) {
-      const input = document.createElement('input');
-      input.type = 'text';
-      input.name = select.name;
-      input.id = select.id;
-      input.maxLength = 100;
-      input.required = true;
-      input.placeholder = 'Masukkan ' + select.closest('label').childNodes[0].textContent.trim();
-      select.replaceWith(input);
-    });
-    status.textContent = 'Layanan data wilayah sedang tidak tersedia. Silakan isi alamat secara manual.';
+  function showError(message) {
+    status.textContent = message;
+    retry.hidden = false;
+  }
+
+  async function loadProvinces() {
+    retry.hidden = true;
+    province.disabled = true;
+    status.textContent = 'Memuat daftar provinsi...';
+    try {
+      const rows = await loadRegions('provinces');
+      setOptions(province, rows, 'Pilih provinsi');
+      resetBelow(0);
+      status.textContent = rows.length + ' provinsi tersedia. Pilih provinsi untuk melanjutkan.';
+    } catch (error) {
+      console.error(error);
+      province.disabled = false;
+      setOptions(province, [], 'Daftar provinsi belum berhasil dimuat');
+      showError('Data wilayah belum dapat dihubungi. Dropdown tetap tersedia; tekan Coba Lagi atau periksa koneksi internet.');
+    }
   }
 
   province.addEventListener('change', async function () {
@@ -126,13 +194,14 @@ $isVillage = ($user['jenis_akun'] ?? 'warga') === 'kepala_desa';
     const code = province.selectedOptions[0]?.dataset.code;
     if (!code) return;
     status.textContent = 'Memuat kabupaten/kota...';
+    retry.hidden = true;
     try {
-      const rows = await loadRegions(apiBase + '/regencies/' + encodeURIComponent(code) + '.json');
+      const rows = await loadRegions('regencies', code);
       setOptions(regency, rows, 'Pilih kabupaten/kota');
       status.textContent = rows.length + ' kabupaten/kota tersedia.';
     } catch (error) {
-      status.textContent = 'Gagal memuat kabupaten/kota. Silakan pilih provinsi kembali atau muat ulang halaman.';
       console.error(error);
+      showError('Kabupaten/kota gagal dimuat. Periksa koneksi internet lalu coba pilih provinsi kembali.');
     }
   });
 
@@ -141,13 +210,14 @@ $isVillage = ($user['jenis_akun'] ?? 'warga') === 'kepala_desa';
     const code = regency.selectedOptions[0]?.dataset.code;
     if (!code) return;
     status.textContent = 'Memuat kecamatan...';
+    retry.hidden = true;
     try {
-      const rows = await loadRegions(apiBase + '/districts/' + encodeURIComponent(code) + '.json');
+      const rows = await loadRegions('districts', code);
       setOptions(district, rows, 'Pilih kecamatan');
       status.textContent = rows.length + ' kecamatan tersedia.';
     } catch (error) {
-      status.textContent = 'Gagal memuat kecamatan. Periksa koneksi internet lalu coba lagi.';
       console.error(error);
+      showError('Kecamatan gagal dimuat. Periksa koneksi internet lalu coba pilih kabupaten/kota kembali.');
     }
   });
 
@@ -156,25 +226,19 @@ $isVillage = ($user['jenis_akun'] ?? 'warga') === 'kepala_desa';
     const code = district.selectedOptions[0]?.dataset.code;
     if (!code) return;
     status.textContent = 'Memuat desa/kelurahan...';
+    retry.hidden = true;
     try {
-      const rows = await loadRegions(apiBase + '/villages/' + encodeURIComponent(code) + '.json');
+      const rows = await loadRegions('villages', code);
       setOptions(village, rows, 'Pilih desa/kelurahan');
       status.textContent = rows.length + ' desa/kelurahan tersedia.';
     } catch (error) {
-      status.textContent = 'Gagal memuat desa/kelurahan. Periksa koneksi internet lalu coba lagi.';
       console.error(error);
+      showError('Desa/kelurahan gagal dimuat. Periksa koneksi internet lalu coba pilih kecamatan kembali.');
     }
   });
 
-  loadRegions(apiBase + '/provinces.json')
-    .then(function (rows) {
-      setOptions(province, rows, 'Pilih provinsi');
-      status.textContent = 'Pilih provinsi, kabupaten/kota, kecamatan, lalu desa/kelurahan.';
-    })
-    .catch(function (error) {
-      console.error(error);
-      manualFallback();
-    });
+  retry.addEventListener('click', loadProvinces);
+  loadProvinces();
 })();
 </script>
 <?php endif; ?>
