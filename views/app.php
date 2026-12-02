@@ -23,9 +23,11 @@ $cssFiles = ['base', 'buttons', 'forms', 'login', 'landing', 'layout', 'dashboar
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sahabat Bansos</title>
+<link rel="stylesheet" href="assets/style.css">
 <?php foreach ($cssFiles as $css): ?>
 <link rel="stylesheet" href="assets/css/<?= h($css) ?>.css">
 <?php endforeach; ?>
+<link rel="stylesheet" href="assets/updates.css">
 </head>
 <body>
 <?php if (!$user): ?>
