@@ -184,11 +184,21 @@ $cssFiles = ['base', 'buttons', 'forms', 'login', 'landing', 'layout', 'dashboar
           </select>
         </label>
         <div id="data-desa" hidden>
-          <p class="tiny muted-text">Data berikut akan diperiksa Admin sebelum akun kepala desa dapat digunakan.</p>
-          <label>Nama desa / kelurahan<input name="nama_desa" maxlength="100"></label>
-          <label>Kecamatan<input name="kecamatan_desa" maxlength="100"></label>
-          <label>Kabupaten / kota<input name="kabupaten_desa" maxlength="100"></label>
-          <label>Provinsi<input name="provinsi_desa" maxlength="100"></label>
+          <p class="tiny muted-text">Pilih wilayah secara berurutan. Data berikut akan diperiksa Admin sebelum akun Kepala Desa dapat digunakan.</p>
+          <label>Provinsi
+            <select id="reg-provinsi" name="provinsi_desa"><option value="">Memuat daftar provinsi...</option></select>
+          </label>
+          <label>Kabupaten / kota
+            <select id="reg-kabupaten" name="kabupaten_desa" disabled><option value="">Pilih provinsi terlebih dahulu</option></select>
+          </label>
+          <label>Kecamatan
+            <select id="reg-kecamatan" name="kecamatan_desa" disabled><option value="">Pilih kabupaten/kota terlebih dahulu</option></select>
+          </label>
+          <label>Nama desa / kelurahan
+            <select id="reg-desa" name="nama_desa" disabled><option value="">Pilih kecamatan terlebih dahulu</option></select>
+          </label>
+          <p id="reg-wilayah-status" class="tiny muted-text" role="status" aria-live="polite">Data wilayah akan dimuat saat memilih akun Kepala Desa.</p>
+          <button id="reg-wilayah-retry" class="btn secondary tiny" type="button" hidden>Coba Lagi</button>
           <label>Nomor identitas / SK kepala desa<input name="nomor_identitas_desa" maxlength="100" placeholder="Nomor SK atau identitas jabatan"></label>
         </div>
         <label>Username<input name="username" minlength="3" maxlength="50" pattern="[A-Za-z0-9_.-]+" autocomplete="username" required placeholder="Buat username"></label>
@@ -200,8 +210,47 @@ $cssFiles = ['base', 'buttons', 'forms', 'login', 'landing', 'layout', 'dashboar
         (function(){
           const select=document.getElementById('jenis-akun');
           const box=document.getElementById('data-desa');
-          const fields=box.querySelectorAll('input');
-          function sync(){const head=select.value==='kepala_desa';box.hidden=!head;fields.forEach(el=>el.required=head);}
+          const fields=box.querySelectorAll('input,select');
+          const province=document.getElementById('reg-provinsi');
+          const regency=document.getElementById('reg-kabupaten');
+          const district=document.getElementById('reg-kecamatan');
+          const village=document.getElementById('reg-desa');
+          const status=document.getElementById('reg-wilayah-status');
+          const retry=document.getElementById('reg-wilayah-retry');
+          const selects=[province,regency,district,village];
+          let loaded=false;
+          function sync(){
+            const head=select.value==='kepala_desa';
+            box.hidden=!head;
+            fields.forEach(el=>el.required=head && el.name!=='nomor_identitas_desa');
+            if(head&&!loaded)loadProvinces();
+          }
+          function fill(el,rows,label){
+            el.replaceChildren(new Option(label,''));
+            rows.forEach(row=>{const opt=new Option(row.name,row.name);opt.dataset.code=row.code;el.add(opt);});
+            el.disabled=rows.length===0;
+          }
+          async function load(level,code){
+            const params=new URLSearchParams({level});
+            if(code)params.set('code',code);
+            const response=await fetch('api/wilayah.php?'+params.toString(),{headers:{Accept:'application/json'},cache:'no-store'});
+            const payload=await response.json();
+            if(!response.ok||!Array.isArray(payload.data))throw new Error(payload.error||('HTTP '+response.status));
+            return payload.data.map(row=>({code:String(row.code),name:String(row.name)}));
+          }
+          function reset(from){
+            const labels=['Pilih provinsi terlebih dahulu','Pilih kabupaten/kota terlebih dahulu','Pilih kecamatan terlebih dahulu'];
+            for(let i=from+1;i<selects.length;i++)fill(selects[i],[],labels[i-1]);
+          }
+          async function loadProvinces(){
+            loaded=true;retry.hidden=true;province.disabled=true;status.textContent='Memuat daftar provinsi...';
+            try{const rows=await load('provinces');fill(province,rows,'Pilih provinsi');reset(0);status.textContent=rows.length+' provinsi tersedia.';}
+            catch(error){console.error('Wilayah API:',error);province.disabled=false;fill(province,[],'Gagal memuat provinsi');status.textContent='Data wilayah gagal dimuat: '+error.message;retry.hidden=false;loaded=false;}
+          }
+          province.addEventListener('change',async()=>{reset(0);retry.hidden=true;const code=province.selectedOptions[0]?.dataset.code;if(!code)return;status.textContent='Memuat kabupaten/kota...';try{const rows=await load('regencies',code);fill(regency,rows,'Pilih kabupaten/kota');status.textContent=rows.length+' kabupaten/kota tersedia.';}catch(error){status.textContent='Kabupaten/kota gagal dimuat: '+error.message;retry.hidden=false;}});
+          regency.addEventListener('change',async()=>{reset(1);retry.hidden=true;const code=regency.selectedOptions[0]?.dataset.code;if(!code)return;status.textContent='Memuat kecamatan...';try{const rows=await load('districts',code);fill(district,rows,'Pilih kecamatan');status.textContent=rows.length+' kecamatan tersedia.';}catch(error){status.textContent='Kecamatan gagal dimuat: '+error.message;retry.hidden=false;}});
+          district.addEventListener('change',async()=>{reset(2);retry.hidden=true;const code=district.selectedOptions[0]?.dataset.code;if(!code)return;status.textContent='Memuat desa/kelurahan...';try{const rows=await load('villages',code);fill(village,rows,'Pilih desa/kelurahan');status.textContent=rows.length+' desa/kelurahan tersedia.';}catch(error){status.textContent='Desa/kelurahan gagal dimuat: '+error.message;retry.hidden=false;}});
+          retry.addEventListener('click',loadProvinces);
           select.addEventListener('change',sync);sync();
         })();
       </script>
