@@ -74,21 +74,23 @@ function fetch_history_rows(PDO $pdo, array $user): array {
         return $q->fetchAll();
     }
 
-    function fetch_village_account_history(PDO $pdo): array {
-        return $pdo->query(
-            "SELECT id_user,nama,username,nik,nama_desa,kecamatan_desa,kabupaten_desa,provinsi_desa,
-                    nomor_identitas_desa,status_verifikasi,catatan_verifikasi
-             FROM users
-             WHERE role='masyarakat' AND jenis_akun='kepala_desa'
-             ORDER BY id_user DESC"
-        )->fetchAll();
-    }
     if ($user['role'] === 'petugas') {
         $q = $pdo->prepare("SELECT p.*,u.nama AS nama_akun_pemohon,pet.nama AS nama_petugas FROM permohonan p JOIN users u ON u.id_user=p.id_user LEFT JOIN users pet ON pet.id_user=p.id_petugas WHERE ($completed) AND p.id_petugas=? ORDER BY p.id_permohonan DESC");
         $q->execute([$user['id_user']]);
         return $q->fetchAll();
     }
     return $pdo->query("SELECT p.*,u.nama AS nama_akun_pemohon,pet.nama AS nama_petugas FROM permohonan p JOIN users u ON u.id_user=p.id_user LEFT JOIN users pet ON pet.id_user=p.id_petugas WHERE $completed ORDER BY p.id_permohonan DESC")->fetchAll();
+}
+
+/** Riwayat pendaftaran akun kepala desa untuk menu Admin/Pakar. */
+function fetch_village_account_history(PDO $pdo): array {
+    return $pdo->query(
+        "SELECT id_user,nama,username,nik,nama_desa,kecamatan_desa,kabupaten_desa,provinsi_desa,
+                nomor_identitas_desa,status_verifikasi,catatan_verifikasi
+         FROM users
+         WHERE role='masyarakat' AND jenis_akun='kepala_desa'
+         ORDER BY id_user DESC"
+    )->fetchAll();
 }
 
 /** Jawaban survei per parameter (dipakai di halaman survei). */
