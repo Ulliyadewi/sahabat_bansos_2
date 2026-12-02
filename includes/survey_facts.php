@@ -207,10 +207,11 @@ function priority_explanation(array $analysis, array $answers = []): string {
         default => 'belum menunjukkan kerentanan yang berarti berdasarkan jawaban survei yang tersedia',
     };
     return sprintf(
-        'Kategori %s berarti rumah tangga %s. Hasil survei menunjukkan perhatian pada %s dengan skor kerentanan %.0f/100. Karena itu, rumah tangga ini diprioritaskan sebagai bahan pertimbangan pemberian bantuan sosial sesuai jenis kebutuhan yang ditemukan; keputusan akhir tetap mengikuti verifikasi Admin/Pakar dan kebijakan pemerintah.',
+        'Kategori %s berarti rumah tangga %s. Hasil survei menunjukkan perhatian pada %s dengan skor kerentanan %.0f/100. %s Keputusan administratif tetap berada pada Admin/Pakar sesuai kebijakan bantuan sosial.',
         $priorityName,
         $meaning,
         $factorText,
-        $score
+        $score,
+        priority_assistance_status($priority)['keterangan']
     );
 }
