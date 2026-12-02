@@ -786,6 +786,7 @@ $scoreDetails = $analysis && !empty($analysis['skor_detail'] ?? null)
   : [];
 $totalScore = $analysis['skor_total'] ?? null;
 $priorityReason = 'Belum ada alasan prioritas.';
+$priorityDecision = priority_assistance_status($selectedPriority);
 if ($totalScore !== null && $selectedPriority !== '') {
   $priorityReason = priority_explanation($analysis, $reviewAnswers);
 }
@@ -1271,8 +1272,14 @@ $documents = fetch_application_documents($pdo, (int)$application['id_permohonan'
 <section class="content-card">
   <div class="section-heading"><div><p class="eyebrow">HASIL FORWARD CHAINING ADMIN</p><h2>Kesimpulan analisis</h2></div></div>
   <?php if ($analysis): ?>
-    <p><strong>Prioritas:</strong> <?= h($analysis['kode_prioritas'] ?? '—') ?></p>
-    <?php if (($analysis['skor_total'] ?? null) !== null): ?><p><strong>Total skor:</strong> <?= h($analysis['skor_total']) ?>/100</p><?php endif; ?>
+    <p><strong>Kategori kerentanan:</strong> <?= h(preg_replace('/^PRI/', 'P', (string)($analysis['kode_prioritas'] ?? '—'))) ?></p>
+    <?php $priorityDecision = priority_assistance_status($analysis['kode_prioritas'] ?? null); ?>
+    <div class="result-reason">
+      <strong><?= h($priorityDecision['label']) ?></strong>
+      <p><?= h($priorityDecision['keterangan']) ?></p>
+      <p class="muted-text">Kategori kerentanan adalah hasil estimasi sistem, bukan keputusan final penetapan penerima bantuan.</p>
+    </div>
+    <?php if (($analysis['skor_total'] ?? null) !== null): ?><p><strong>Total skor kerentanan:</strong> <?= h($analysis['skor_total']) ?>/100</p><?php endif; ?>
     <div class="result-reason"><strong>Alasan dan kesimpulan</strong><p><?= nl2br(h($analysis['alasan_hasil'] ?? '—')) ?></p></div>
     <div class="result-reason"><strong>Kesimpulan prioritas otomatis</strong><p><?= nl2br(h(priority_explanation($analysis, $answers))) ?></p></div>
     <?php if ($recommendations): ?><h3>Rekomendasi</h3><div class="table-wrap"><table><thead><tr><th>Kode</th><th>Nama</th><th>Deskripsi</th><th>Alasan</th></tr></thead><tbody><?php foreach ($recommendations as $rec): ?><tr><td><?= h($rec['kode_rekomendasi']) ?></td><td><?= h($rec['nama_rekomendasi']) ?></td><td><?= h($rec['deskripsi'] ?? '—') ?></td><td><?= nl2br(h($rec['alasan'] ?? '—')) ?></td></tr><?php endforeach; ?></tbody></table></div><?php endif; ?>
