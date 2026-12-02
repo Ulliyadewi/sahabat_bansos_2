@@ -3,8 +3,12 @@
  * index.php — pintu masuk aplikasi (front controller).
  * Hanya merangkai bagian-bagian: config → helper → aksi POST → data halaman → tampilan.
  */
+$requestStartedAt = microtime(true);
 session_start();
+
+$databaseStartedAt = microtime(true);
 require __DIR__ . '/config.php';
+$databaseConnectedAt = microtime(true);
 require __DIR__ . '/includes/helpers.php';
 require __DIR__ . '/includes/repository.php';
 require __DIR__ . '/includes/constants.php';
@@ -23,8 +27,23 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
 }
 
 // 2) Siapkan data halaman
+$pageDataStartedAt = microtime(true);
 require __DIR__ . '/includes/page_data.php';
+$pageDataFinishedAt = microtime(true);
 
 // 3) Tampilkan
 // app.php hanya menyatukan lapisan tampilan; pemrosesan request tetap dilakukan di atas.
+$renderStartedAt = microtime(true);
 require __DIR__ . '/views/app.php';
+$renderFinishedAt = microtime(true);
+
+// Catat durasi server di Railway Logs tanpa menyimpan data pribadi pengguna.
+error_log(sprintf(
+    '[PERFORMANCE] page=%s role=%s db_connect=%.3fs page_data=%.3fs render=%.3fs total=%.3fs',
+    preg_replace('/[^a-z_]/i', '', (string)$page),
+    preg_replace('/[^a-z_]/i', '', (string)($user['role'] ?? 'guest')),
+    $databaseConnectedAt - $databaseStartedAt,
+    $pageDataFinishedAt - $pageDataStartedAt,
+    $renderFinishedAt - $renderStartedAt,
+    $renderFinishedAt - $requestStartedAt
+));
