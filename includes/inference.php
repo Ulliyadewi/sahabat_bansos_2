@@ -67,12 +67,7 @@ function run_inference(PDO $pdo, int $appId): array {
          ORDER BY r.id_rule ASC'
     )->fetchAll();
 
-    $conditionsQuery = $pdo->prepare('SELECT * FROM rule_kondisi WHERE id_rule=? ORDER BY urutan ASC');
-    $ruleConditions = [];
-    foreach ($rules as $rule) {
-        $conditionsQuery->execute([(int)$rule['id_rule']]);
-        $ruleConditions[(int)$rule['id_rule']] = $conditionsQuery->fetchAll();
-    }
+    $ruleConditions = fetch_all_rule_conditions($pdo);
 
     $matchedById = [];
     $derivedFacts = [];
