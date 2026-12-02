@@ -16,7 +16,7 @@
 <?php else: ?>
 <?php
 /** layout/head.php — <head> dan pemuatan CSS. Urutan CSS penting (responsive harus terakhir). */
-$cssFiles = ['style', 'base', 'buttons', 'forms', 'login', 'landing', 'layout', 'dashboard', 'tables', 'components', 'survey', 'review', 'rules', 'theme', 'responsive', 'updates'];
+$cssFiles = ['base', 'buttons', 'forms', 'login', 'landing', 'layout', 'dashboard', 'tables', 'components', 'survey', 'review', 'rules', 'theme', 'responsive'];
 ?>
 <!doctype html>
 <html lang="id">
