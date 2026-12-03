@@ -4,7 +4,7 @@
 function action_login(PDO $pdo): void {
     $username = trim((string)($_POST['username'] ?? ''));
     $password = (string)($_POST['password'] ?? '');
-    $q = $pdo->prepare('SELECT id_user,nama,nik,username,password_hash,role,jenis_akun,status_verifikasi,catatan_verifikasi,nama_desa,kecamatan_desa,kabupaten_desa,provinsi_desa FROM users WHERE username=? LIMIT 1');
+    $q = $pdo->prepare('SELECT id_user,nama,nik,username,password_hash,role,jenis_akun,status_verifikasi,catatan_verifikasi,nama_desa,kecamatan_desa,kabupaten_desa,provinsi_desa,id_kepala_desa FROM users WHERE username=? LIMIT 1');
     $q->execute([$username]);
     $u = $q->fetch();
     $ok = $u && (password_verify($password, $u['password_hash']) || hash_equals((string)$u['password_hash'], $password));
@@ -27,7 +27,8 @@ function action_login(PDO $pdo): void {
         'nama_desa' => $u['nama_desa'] ?? null,
         'kecamatan_desa' => $u['kecamatan_desa'] ?? null,
         'kabupaten_desa' => $u['kabupaten_desa'] ?? null,
-        'provinsi_desa' => $u['provinsi_desa'] ?? null
+        'provinsi_desa' => $u['provinsi_desa'] ?? null,
+        'id_kepala_desa' => isset($u['id_kepala_desa']) ? (int)$u['id_kepala_desa'] : null
     ];
     $_SESSION['csrf'] = bin2hex(random_bytes(32));
     redirect_to('dashboard');

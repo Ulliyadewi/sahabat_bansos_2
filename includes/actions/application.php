@@ -90,6 +90,7 @@ function action_create_application(PDO $pdo, array $u, int $appId): void {
         $code = application_code($id);
         $up = $pdo->prepare('UPDATE permohonan SET kode_pengajuan=? WHERE id_permohonan=?');
         $up->execute([$code,$id]);
+        upload_application_files($pdo, $id, (int)$u['id_user']);
         $pdo->commit();
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
@@ -156,19 +157,15 @@ function action_reject_application(PDO $pdo, array $u, int $appId): void {
 function action_take_survey(PDO $pdo, array $u, int $appId): void {
     require_role(['petugas']);
     $pdo->beginTransaction();
-    $q = $pdo->prepare("SELECT * FROM permohonan WHERE id_permohonan=? AND status IN ('menunggu_petugas','perlu_perbaikan') FOR UPDATE");
-    $q->execute([$appId]);
-    $app = $q->fetch();
-    if (!$app) throw new RuntimeException('Permohonan tidak tersedia atau sudah ditangani petugas lain.');
-    if ($app['id_petugas'] !== null && (int)$app['id_petugas'] !== (int)$u['id_user']) {
-        throw new RuntimeException('Permohonan ini sudah diambil petugas lain.');
-    }
-    $q = $pdo->prepare("UPDATE permohonan SET id_petugas=?, status='sedang_disurvei' WHERE id_permohonan=? AND status IN ('menunggu_petugas','perlu_perbaikan') AND (id_petugas IS NULL OR id_petugas=?)");
-    $q->execute([$u['id_user'], $appId, $u['id_user']]);
-    if ($q->rowCount() !== 1) throw new RuntimeException('Permohonan ini sudah diambil petugas lain.');
-    $pdo->commit();
-
-    flash('Permohonan masuk ke daftar survei kamu.');
-    header('Location: index.php?page=survey&id=' . $appId);
-    exit;
+    try {
+        $q=$pdo->prepare("SELECT id_permohonan FROM permohonan WHERE id_permohonan=? AND id_petugas=? AND status IN ('menunggu_petugas','perlu_perbaikan') FOR UPDATE");
+        $q->execute([$appId,(int)$u['id_user']]);
+        if (!$q->fetchColumn()) throw new RuntimeException('Permohonan ini belum ditugaskan kepada akun petugas kamu.');
+        $up=$pdo->prepare("UPDATE permohonan SET status='sedang_disurvei' WHERE id_permohonan=? AND id_petugas=? AND status IN ('menunggu_petugas','perlu_perbaikan')");
+        $up->execute([$appId,(int)$u['id_user']]);
+        if ($up->rowCount()!==1) throw new RuntimeException('Status permohonan sudah berubah.');
+        $pdo->commit();
+    } catch(Throwable $e) { if($pdo->inTransaction()) $pdo->rollBack(); throw $e; }
+    flash('Tugas survei dibuka.');
+    header('Location: index.php?page=survey&id='.$appId); exit;
 }
