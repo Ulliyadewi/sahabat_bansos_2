@@ -88,15 +88,13 @@
                 <input type="hidden" name="id_permohonan" value="<?= h($r['id_permohonan']) ?>">
                 <label>Petugas survei
                   <select name="id_petugas_tujuan" required>
-                    <option value="">Pilih petugas desa</option>
+                    <option value="">Pilih petugas kabupaten/kota</option>
                     <?php foreach (($officers ?? []) as $officer):
-                      $sameVillage = mb_strtolower(trim((string)$r['desa'])) === mb_strtolower(trim((string)$officer['nama_desa']))
-                        && mb_strtolower(trim((string)$r['kecamatan'])) === mb_strtolower(trim((string)$officer['kecamatan_desa']))
-                        && mb_strtolower(trim((string)$r['kabupaten_kota'])) === mb_strtolower(trim((string)$officer['kabupaten_desa']))
+                      $sameDistrict = mb_strtolower(trim((string)$r['kabupaten_kota'])) === mb_strtolower(trim((string)$officer['kabupaten_desa']))
                         && mb_strtolower(trim((string)$r['provinsi'])) === mb_strtolower(trim((string)$officer['provinsi_desa']));
-                      if (!$sameVillage) continue;
+                      if (!$sameDistrict) continue;
                     ?>
-                      <option value="<?= h($officer['id_user']) ?>" <?= (int)($r['id_petugas'] ?? 0)===(int)$officer['id_user'] ? 'selected' : '' ?>><?= h($officer['nama']) ?> — <?= h($officer['nama_desa']) ?></option>
+                      <option value="<?= h($officer['id_user']) ?>" <?= (int)($r['id_petugas'] ?? 0)===(int)$officer['id_user'] ? 'selected' : '' ?>><?= h($officer['nama']) ?> — <?= h($officer['kabupaten_desa']) ?></option>
                     <?php endforeach; ?>
                   </select>
                 </label>
