@@ -765,3 +765,23 @@ h1, h2, h3, .brand, .landing-nav, .login-card h2, .topbar h1 {
 .application-file-error{margin:8px 0 0;color:#b54747;font-size:11px;font-weight:650}
 @media(max-width:700px){.application-region-panel{padding:13px}.application-region-grid{grid-template-columns:1fr;gap:11px}.application-region-panel-head{align-items:flex-start}.application-region-tag{font-size:8px}.application-file-list{grid-template-columns:1fr}.application-region-status{align-items:flex-start;flex-wrap:wrap}.application-region-status button{margin-left:0}}
 @media(prefers-reduced-motion:reduce){.application-upload{transition:none}}
+
+
+/* Ensure the redesigned application view is the one rendered inside the dashboard */
+.application-content-card{width:100%;max-width:1160px;margin:0 auto;padding:clamp(20px,3vw,38px);overflow:visible}
+.application-content-card .application-page{width:100%;max-width:960px;margin:0 auto;padding:0 0 12px}
+.application-content-card .application-topline{margin-bottom:20px}
+.application-content-card .application-intro{margin-bottom:22px}
+.application-content-card .application-form-modern{width:100%}
+.application-content-card .application-fields{grid-template-columns:repeat(2,minmax(0,1fr))}
+.application-content-card .application-field-wide{grid-column:1/-1}
+.application-content-card .application-region-panel{width:100%}
+.application-content-card .application-region-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.application-content-card .application-upload{width:100%;min-height:112px}
+.application-content-card .application-upload-copy{min-width:0}
+.application-content-card .application-upload input{max-width:none}
+@media(max-width:700px){
+ .application-content-card{padding:16px 12px}
+ .application-content-card .application-fields,.application-content-card .application-region-grid{grid-template-columns:1fr}
+ .application-content-card .application-field-wide{grid-column:auto}
+}
