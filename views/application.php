@@ -49,26 +49,70 @@ $isVillage = ($user['jenis_akun'] ?? 'warga') === 'kepala_desa';
         </label>
         <label>RT<input name="rt" maxlength="5" required placeholder="Contoh: 001"></label>
         <label>RW<input name="rw" maxlength="5" required placeholder="Contoh: 002"></label>
-        <?php if ($isVillage): ?>
-          <label>Kelurahan / Desa<input name="desa" maxlength="100" value="<?= h($user['nama_desa'] ?? '') ?>" readonly required></label>
-          <label>Kecamatan<input name="kecamatan" maxlength="100" value="<?= h($user['kecamatan_desa'] ?? '') ?>" readonly required></label>
-          <label>Kabupaten / Kota<input name="kabupaten_kota" maxlength="100" value="<?= h($user['kabupaten_desa'] ?? '') ?>" readonly required></label>
-          <label>Provinsi<input name="provinsi" maxlength="100" value="<?= h($user['provinsi_desa'] ?? '') ?>" readonly required></label>
-        <?php else: ?>
-          <label>Provinsi
-            <select id="wilayah-provinsi" name="provinsi" required><option value="">Memuat daftar provinsi...</option></select>
-          </label>
-          <label>Kabupaten / Kota
-            <select id="wilayah-kabupaten" name="kabupaten_kota" required disabled><option value="">Pilih provinsi terlebih dahulu</option></select>
-          </label>
-          <label>Kecamatan
-            <select id="wilayah-kecamatan" name="kecamatan" required disabled><option value="">Pilih kabupaten/kota terlebih dahulu</option></select>
-          </label>
-          <label>Kelurahan / Desa
-            <select id="wilayah-desa" name="desa" required disabled><option value="">Pilih kecamatan terlebih dahulu</option></select>
-          </label>
-          <div class="application-field-wide application-region-status"><p id="wilayah-status" role="status" aria-live="polite">Menghubungkan ke layanan data wilayah Indonesia...</p><button id="wilayah-retry" class="btn secondary tiny" type="button" hidden>Coba Lagi</button></div>
-        <?php endif; ?>
+        <div class="application-region-panel application-field-wide">
+          <div class="application-region-panel-head">
+            <div><strong>Wilayah administrasi</strong><small><?= $isVillage ? 'Wilayah mengikuti data akun Kepala Desa yang terdaftar.' : 'Pilih wilayah secara berurutan dari provinsi hingga desa/kelurahan.' ?></small></div>
+            <span class="application-region-tag"><?= $isVillage ? 'Otomatis' : '4 tingkat wilayah' ?></span>
+          </div>
+          <?php if ($isVillage): ?>
+            <div class="application-region-grid">
+              <label>Provinsi<input name="provinsi" maxlength="100" value="<?= h($user['provinsi_desa'] ?? '') ?>" readonly required></label>
+              <label>Kabupaten / Kota<input name="kabupaten_kota" maxlength="100" value="<?= h($user['kabupaten_desa'] ?? '') ?>" readonly required></label>
+              <label>Kecamatan<input name="kecamatan" maxlength="100" value="<?= h($user['kecamatan_desa'] ?? '') ?>" readonly required></label>
+              <label>Kelurahan / Desa<input name="desa" maxlength="100" value="<?= h($user['nama_desa'] ?? '') ?>" readonly required></label>
+            </div>
+          <?php else: ?>
+            <div class="application-region-grid">
+              <label><span>01 · Provinsi</span><select id="wilayah-provinsi" name="provinsi" required><option value="">Memuat daftar provinsi...</option></select></label>
+              <label><span>02 · Kabupaten / Kota</span><select id="wilayah-kabupaten" name="kabupaten_kota" required disabled><option value="">Pilih provinsi terlebih dahulu</option></select></label>
+              <label><span>03 · Kecamatan</span><select id="wilayah-kecamatan" name="kecamatan" required disabled><option value="">Pilih kabupaten/kota terlebih dahulu</option></select></label>
+              <label><span>04 · Kelurahan / Desa</span><select id="wilayah-desa" name="desa" required disabled><option value="">Pilih kecamatan terlebih dahulu</option></select></label>
+            </div>
+            <div class="application-region-status"><span class="application-region-status-dot"></span><p id="wilayah-status" role="status" aria-live="polite">Menghubungkan ke layanan data wilayah Indonesia...</p><button id="wilayah-retry" class="btn secondary tiny" type="button" hidden>Coba Lagi</button></div>
+          <?php endif; ?>
+
+<script>
+(function () {
+  'use strict';
+  const input = document.getElementById('application-documents');
+  const list = document.getElementById('application-file-list');
+  const error = document.getElementById('application-file-error');
+  if (!input || !list || !error) return;
+
+  input.addEventListener('change', function () {
+    const files = Array.from(input.files || []);
+    const invalidSize = files.some(file => file.size > 5 * 1024 * 1024);
+    if (files.length > 5 || invalidSize) {
+      error.hidden = false;
+      error.textContent = files.length > 5
+        ? 'Maksimal 5 dokumen yang dapat dipilih.'
+        : 'Ada berkas yang ukurannya melebihi 5 MB.';
+      input.value = '';
+      list.textContent = 'Belum ada dokumen yang dipilih.';
+      return;
+    }
+
+    error.hidden = true;
+    error.textContent = '';
+    list.replaceChildren();
+    if (!files.length) {
+      list.textContent = 'Belum ada dokumen yang dipilih.';
+      return;
+    }
+    files.forEach(function (file) {
+      const item = document.createElement('div');
+      item.className = 'application-file-item';
+      const name = document.createElement('strong');
+      name.textContent = file.name;
+      const size = document.createElement('small');
+      size.textContent = (file.size / (1024 * 1024)).toFixed(2) + ' MB';
+      item.append(name, size);
+      list.appendChild(item);
+    });
+  });
+})();
+</script>
+        </div>
         <label>Kode pos <span class="application-hint-inline">5 angka</span><input name="kode_pos" maxlength="5" pattern="[0-9]{5}" inputmode="numeric" required placeholder="Contoh: 59567"></label>
       </div>
     </section>
@@ -88,12 +132,14 @@ $isVillage = ($user['jenis_akun'] ?? 'warga') === 'kepala_desa';
         <span class="application-section-number">04</span>
         <div><h2>Dokumen pendukung</h2><p>Unggah dokumen untuk membantu proses pemeriksaan permohonan.</p></div>
       </div>
-      <label class="application-upload">
+      <label class="application-upload" for="application-documents">
         <span class="application-upload-icon" aria-hidden="true">↑</span>
-        <span class="application-upload-copy"><strong>Unggah dokumen persyaratan</strong><small><?= $isVillage ? 'Dokumen warga yang diajukan melalui desa' : 'Dokumen untuk pengajuan mandiri' ?> · PDF, JPG, atau PNG</small></span>
-        <input type="file" name="dokumen_pendukung[]" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple required>
+        <span class="application-upload-copy"><strong>Pilih dokumen persyaratan</strong><small><?= $isVillage ? 'Unggah berkas milik warga yang diajukan melalui akun Kepala Desa.' : 'Unggah berkas persyaratan untuk pengajuan mandiri.' ?></small><span class="application-upload-action">Klik untuk memilih berkas</span></span>
+        <input id="application-documents" type="file" name="dokumen_pendukung[]" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple required>
       </label>
-      <p class="application-upload-note">Minimal 1 dokumen, maksimal 5 file. Ukuran maksimal 5 MB per file.</p>
+      <div id="application-file-list" class="application-file-list" aria-live="polite"><span>Belum ada dokumen yang dipilih.</span></div>
+      <p class="application-upload-note">Format PDF, JPG, atau PNG · Minimal 1 dan maksimal 5 file · Maksimal 5 MB untuk setiap file.</p>
+      <p id="application-file-error" class="application-file-error" role="alert" hidden></p>
     </section>
 
     <div class="application-submit-row">
