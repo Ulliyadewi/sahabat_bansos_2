@@ -13,6 +13,7 @@ require_once __DIR__ . '/actions/survey.php';
 require_once __DIR__ . '/actions/review.php';
 require_once __DIR__ . '/actions/document.php';
 require_once __DIR__ . '/actions/rules.php';
+require_once __DIR__ . '/actions/revision.php';
 
 function dispatch_action(PDO $pdo): void {
     $action = (string)($_POST['action'] ?? '');
@@ -27,7 +28,9 @@ function dispatch_action(PDO $pdo): void {
     $appId = (int)($_POST['id_permohonan'] ?? 0);
 
     $handlers = [
-        'create_application' => 'action_create_application', // masyarakat / kepala desa terverifikasi
+        'create_application' => 'action_create_application',
+        'create_officer' => 'action_create_officer',
+        'assign_officer' => 'action_assign_officer', // masyarakat / kepala desa terverifikasi
         'verify_village_account' => 'action_verify_village_account', // admin_pakar / kepala desa terverifikasi
         'approve_application' => 'action_approve_application', // admin_pakar
         'reject_application' => 'action_reject_application', // admin_pakar
