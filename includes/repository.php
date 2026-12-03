@@ -388,3 +388,47 @@ function mark_all_user_notifications_read(PDO $pdo, int $userId): void {
     $q->execute([$userId]);
 }
 
+/** Notifikasi dalam aplikasi untuk satu akun pengguna. */
+function create_user_notification(PDO $pdo, int $userId, ?int $appId, string $title, string $message, string $url = 'index.php?page=dashboard', string $type = 'info'): void {
+    if ($userId < 1) return;
+    $q = $pdo->prepare(
+        'INSERT INTO notifications (id_user,id_permohonan,judul,pesan,url,tipe,dibuat_pada)
+         VALUES (?,?,?,?,?,?,NOW())'
+    );
+    $q->execute([$userId,$appId,$title,$message,$url,$type]);
+}
+
+/** Kirim pemberitahuan ke akun pengaju dan akun warga penerima yang sudah ditautkan. */
+function notify_application_parties(PDO $pdo, array $app, string $title, string $message, string $url, string $type = 'info'): void {
+    $ids = array_values(array_unique(array_filter([
+        (int)($app['id_user'] ?? 0),
+        (int)($app['id_user_pemohon'] ?? 0),
+    ], static fn($id) => $id > 0)));
+    foreach ($ids as $id) {
+        create_user_notification($pdo,$id,(int)$app['id_permohonan'],$title,$message,$url,$type);
+    }
+}
+
+function fetch_user_notifications(PDO $pdo, int $userId, int $limit = 8): array {
+    $q = $pdo->prepare(
+        'SELECT id_notification,judul,pesan,url,tipe,dibaca_pada,dibuat_pada
+         FROM notifications WHERE id_user=?
+         ORDER BY dibuat_pada DESC,id_notification DESC LIMIT ?'
+    );
+    $q->bindValue(1,$userId,PDO::PARAM_INT);
+    $q->bindValue(2,$limit,PDO::PARAM_INT);
+    $q->execute();
+    return $q->fetchAll();
+}
+
+function count_unread_notifications(PDO $pdo, int $userId): int {
+    $q = $pdo->prepare('SELECT COUNT(*) FROM notifications WHERE id_user=? AND dibaca_pada IS NULL');
+    $q->execute([$userId]);
+    return (int)$q->fetchColumn();
+}
+
+function mark_all_user_notifications_read(PDO $pdo, int $userId): void {
+    $q = $pdo->prepare('UPDATE notifications SET dibaca_pada=NOW() WHERE id_user=? AND dibaca_pada IS NULL');
+    $q->execute([$userId]);
+}
+
