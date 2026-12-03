@@ -8,7 +8,7 @@ $isVillage = ($user['jenis_akun'] ?? 'warga') === 'kepala_desa';
     <h2>Ajukan permohonan bantuan sosial</h2>
     <p><?= $isVillage ? 'Isi data warga yang diajukan. Wilayah harus sesuai dengan wilayah akun Kepala Desa.' : 'Identitas pemohon diambil dari akun kamu. Pilih alamat secara berurutan agar data wilayah terisi otomatis.' ?></p>
   </div></div>
-  <form method="post" class="application-form">
+  <form method="post" enctype="multipart/form-data" class="application-form">
     <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
     <input type="hidden" name="action" value="create_application">
     <label>Nama lengkap pemohon / warga penerima bantuan
@@ -52,6 +52,9 @@ $isVillage = ($user['jenis_akun'] ?? 'warga') === 'kepala_desa';
       <label>Kode pos (wajib)<input name="kode_pos" maxlength="5" pattern="[0-9]{5}" inputmode="numeric" required></label>
       <label class="field-wide">Alasan pengajuan<textarea name="alasan_pengajuan" rows="4" maxlength="1000" placeholder="Jelaskan kondisi atau kebutuhan yang menjadi alasan pengajuan bantuan." required></textarea></label>
     </div>
+    <label class="field-wide">Dokumen persyaratan (PDF/JPG/PNG, maksimal 5 file, 5 MB per file)
+      <input type="file" name="dokumen_pendukung[]" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple>
+    </label>
     <button class="btn primary" type="submit">Kirim permohonan <span>→</span></button>
   </form>
 </section>
