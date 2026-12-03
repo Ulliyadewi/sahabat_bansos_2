@@ -37,38 +37,16 @@ $cssFiles = ['base', 'buttons', 'forms', 'login', 'landing', 'layout', 'dashboar
   <nav class="landing-nav">
     <a class="brand" href="index.php"><img class="brand-logo" src="assets/img/logo-sahabat-bansos.svg" alt=""><span>Sahabat Bansos</span></a>
     <div class="landing-nav-links">
-      <a href="#tentang">Tentang Kami</a>
+      <a href="#tentang">Tentang</a>
       <a href="#layanan">Layanan</a>
-      <a href="#alur">Alur Pengajuan</a>
-      <a href="#kategori">Kategori Penilaian</a>
+      <a href="#panduan">Panduan</a>
+      <a href="#alur">Alur</a>
+      <a href="#kategori">Kategori</a>
       <a href="#faq">FAQ</a>
       <a class="btn secondary tiny" href="index.php?page=login">Masuk</a>
       <a class="btn primary tiny" href="index.php?page=register">Daftar Sekarang</a>
     </div>
   </nav>
-
-  <section class="landing-hero">
-    <div class="landing-hero-copy">
-      <p class="eyebrow">SISTEM INFORMASI BANTUAN SOSIAL</p>
-      <h1>Sahabat Bansos<br><em>Pendataan Lebih Terarah, Pelayanan Sosial Lebih Transparan.</em></h1>
-      <p class="intro-copy">Sahabat Bansos membantu proses pengajuan, pendataan kondisi rumah tangga, survei lapangan, dan analisis tingkat kerentanan masyarakat secara terintegrasi.</p>
-      <div class="landing-actions">
-        <a class="btn primary" href="index.php?page=register">Ajukan Permohonan <span>→</span></a>
-        <a class="btn secondary" href="#tentang">Pelajari Selengkapnya</a>
-      </div>
-    </div>
-    <div class="hero-illustration" aria-hidden="true">
-      <img class="hero-photo" src="assets/img/banner-bantuan.jpg" alt="Ilustrasi penyaluran bantuan sosial">
-      <div class="hero-note note-one">✓ Data aman dan tercatat</div>
-      <div class="hero-note note-two">Pantau proses kapan saja</div>
-    </div>
-  </section>
-
-  <section class="landing-section" id="tentang">
-    <div class="landing-heading"><p class="eyebrow">TENTANG KAMI</p><h2>Mengenal Lebih Dekat Sahabat Bansos</h2><p>Teknologi Informasi untuk Mendukung Pengelolaan Bantuan Sosial.</p></div>
-    <p>Sahabat Bansos merupakan platform digital untuk mengelola permohonan bantuan sosial melalui pendataan dan analisis kondisi sosial ekonomi masyarakat. Dengan metode Forward Chaining, data hasil survei diolah menjadi fakta dan kesimpulan berdasarkan aturan yang telah ditentukan sebagai bahan pertimbangan Admin/Pakar.</p>
-    <div class="landing-cards"><article class="landing-card"><h3>Visi</h3><p>Mendukung pengelolaan bantuan sosial yang lebih terstruktur, transparan, dan berbasis data.</p></article><article class="landing-card"><h3>Misi</h3><p>Mempermudah pengajuan, mendukung survei sistematis, dan meningkatkan keterlacakan hasil pemeriksaan.</p></article></div>
-  </section>
 
   <section class="landing-section status-section" id="status">
     <div class="section-heading landing-heading">
@@ -99,6 +77,31 @@ $cssFiles = ['base', 'buttons', 'forms', 'login', 'landing', 'layout', 'dashboar
       <div class="alert warning">Kode pengajuan tidak ditemukan. Periksa kembali format kode, misalnya <strong>SB-20261104-000001</strong>.</div>
     <?php endif; ?>
   </section>
+
+  <section class="landing-hero">
+    <div class="landing-hero-copy">
+      <p class="eyebrow">SISTEM INFORMASI BANTUAN SOSIAL</p>
+      <h1>Sahabat Bansos<br><em>Pendataan Lebih Terarah, Pelayanan Sosial Lebih Transparan.</em></h1>
+      <p class="intro-copy">Sahabat Bansos membantu proses pengajuan, pendataan kondisi rumah tangga, survei lapangan, dan analisis tingkat kerentanan masyarakat secara terintegrasi.</p>
+      <div class="landing-actions">
+        <a class="btn primary" href="index.php?page=register">Ajukan Permohonan <span>→</span></a>
+        <a class="btn secondary" href="#tentang">Pelajari Selengkapnya</a>
+      </div>
+    </div>
+    <div class="hero-illustration" aria-hidden="true">
+      <img class="hero-photo" src="assets/img/banner-bantuan.jpg" alt="Ilustrasi penyaluran bantuan sosial">
+      <div class="hero-note note-one">✓ Data aman dan tercatat</div>
+      <div class="hero-note note-two">Pantau proses kapan saja</div>
+    </div>
+  </section>
+
+  <section class="landing-section" id="tentang">
+    <div class="landing-heading"><p class="eyebrow">TENTANG KAMI</p><h2>Mengenal Lebih Dekat Sahabat Bansos</h2><p>Teknologi Informasi untuk Mendukung Pengelolaan Bantuan Sosial.</p></div>
+    <p>Sahabat Bansos merupakan platform digital untuk mengelola permohonan bantuan sosial melalui pendataan dan analisis kondisi sosial ekonomi masyarakat. Dengan metode Forward Chaining, data hasil survei diolah menjadi fakta dan kesimpulan berdasarkan aturan yang telah ditentukan sebagai bahan pertimbangan Admin/Pakar.</p>
+    <div class="landing-cards"><article class="landing-card"><h3>Visi</h3><p>Mendukung pengelolaan bantuan sosial yang lebih terstruktur, transparan, dan berbasis data.</p></article><article class="landing-card"><h3>Misi</h3><p>Mempermudah pengajuan, mendukung survei sistematis, dan meningkatkan keterlacakan hasil pemeriksaan.</p></article></div>
+  </section>
+
+
 
   <section class="landing-section" id="layanan">
     <div class="landing-heading centered">
@@ -151,13 +154,35 @@ $cssFiles = ['base', 'buttons', 'forms', 'login', 'landing', 'layout', 'dashboar
     <div><strong>Sahabat Bansos</strong><p>Layanan informasi dan pengajuan bantuan sosial.</p></div>
     <div><strong>Informasi kontak</strong><p>Email: layanan@sahabatbansos.local<br>Telepon: (024) 123-4567<br>Senin–Jumat, 08.00–16.00 WIB</p></div>
   </footer>
+
+<script>
+(function () {
+  const nav = document.querySelector('.landing-nav');
+  if (!nav) return;
+  const links = Array.from(nav.querySelectorAll('.landing-nav-links a[href^="#"]'));
+  const sections = links.map(link => document.querySelector(link.getAttribute('href'))).filter(Boolean);
+  if (!('IntersectionObserver' in window)) return;
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      links.forEach(link => {
+        const active = link.getAttribute('href') === '#' + entry.target.id;
+        link.classList.toggle('active', active);
+        if (active) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    });
+  }, { rootMargin: '-24% 0px -62% 0px', threshold: 0 });
+  sections.forEach(section => observer.observe(section));
+})();
+</script>
 </main>
 
 <?php elseif ($page === 'login' || $page === 'register'): ?>
 <?php /** login.php — halaman login. */ ?>
 <div class="login-shell">
   <div class="login-intro">
-    <div class="brand large"><img class="brand-logo" src="assets/img/logo-sahabat-bansos.svg" alt=""><span>Sahabat Bansos</span></div>
+    <a class="brand large" href="index.php"><img class="brand-logo" src="assets/img/logo-sahabat-bansos.svg" alt=""><span>Sahabat Bansos</span></a>
     <p class="eyebrow">SISTEM PAKAR BANTUAN SOSIAL</p>
     <h1>Data terverifikasi.<br><em>Keputusan lebih terarah.</em></h1>
     <p class="intro-copy">Portal pengajuan, survei lapangan, dan peninjauan hasil bantuan sosial dalam satu alur.</p>
@@ -165,6 +190,11 @@ $cssFiles = ['base', 'buttons', 'forms', 'login', 'landing', 'layout', 'dashboar
   </div>
 
   <div class="login-card">
+    <nav class="auth-switch" aria-label="Pilihan autentikasi">
+      <a href="index.php?page=login" class="<?= $page === 'login' ? 'active' : '' ?>" <?= $page === 'login' ? 'aria-current="page"' : '' ?>>Masuk</a>
+      <a href="index.php?page=register" class="<?= $page === 'register' ? 'active' : '' ?>" <?= $page === 'register' ? 'aria-current="page"' : '' ?>>Daftar</a>
+      <span class="auth-switch-indicator <?= $page === 'register' ? 'to-register' : '' ?>" aria-hidden="true"></span>
+    </nav>
     <p class="eyebrow"><?= $page === 'register' ? 'PENDAFTARAN AKUN' : 'SELAMAT DATANG' ?></p>
     <h2><?= $page === 'register' ? 'Daftar akun Sahabat Bansos' : 'Masuk ke akun' ?></h2>
     <p class="muted-text"><?= $page === 'register' ? 'Pilih jenis akun sesuai jalur pengajuan yang akan digunakan.' : 'Login untuk mengajukan dan memantau permohonan bantuan.' ?></p>
