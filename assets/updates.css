@@ -686,3 +686,50 @@ h1, h2, h3, .brand, .landing-nav, .login-card h2, .topbar h1 {
   .login-shell .auth-brand,
   .login-shell .auth-panel { animation: none !important; }
 }
+
+
+/* Modern applicant application page */
+.application-page{width:min(100%,1040px);margin:0 auto;padding:4px 0 42px}
+.application-topline{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 18px}
+.application-back{display:inline-flex;align-items:center;gap:8px;color:#547064;font-size:13px;font-weight:650;text-decoration:none}
+.application-back:hover{color:#176b48}
+.application-step,.application-kicker{color:#277b53;font-size:10px;font-weight:800;letter-spacing:1.25px}
+.application-intro{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:clamp(24px,4vw,38px);margin-bottom:20px;border:1px solid #e2ece4;border-radius:22px;background:linear-gradient(120deg,#fff 0%,#f1f8f2 100%);box-shadow:0 12px 32px rgba(28,62,42,.055)}
+.application-intro-copy{max-width:690px}
+.application-intro h1{margin:9px 0 10px;color:#203b2d;font-family:'Plus Jakarta Sans','Manrope',sans-serif;font-size:clamp(25px,3.5vw,38px);line-height:1.17;letter-spacing:-1.4px}
+.application-intro p{margin:0;max-width:650px;color:#6d7d72;font-size:13px;line-height:1.8}
+.application-intro-mark{flex:0 0 145px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 12px;border:1px solid #dceade;border-radius:18px;background:rgba(255,255,255,.75);color:#557160;text-align:center;font-size:11px;line-height:1.55}
+.application-mark-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:15px;background:#e5f2e8;color:#176b48;font-size:30px}
+.application-intro-mark strong{color:#24563b}
+.application-form-modern{display:grid;gap:0;padding:clamp(18px,3vw,30px);border:1px solid #e5ece6;border-radius:22px;background:#fff;box-shadow:0 14px 38px rgba(28,62,42,.055)}
+.application-form-section{padding:22px 0;border-bottom:1px solid #edf1ed}
+.application-form-section:first-child{padding-top:4px}
+.application-form-section:last-of-type{border-bottom:0}
+.application-section-heading{display:flex;align-items:flex-start;gap:13px;margin-bottom:18px}
+.application-section-number{flex:0 0 34px;display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:#edf6ef;color:#28764d;font-size:11px;font-weight:800}
+.application-section-heading h2{margin:0 0 4px;color:#263e30;font-size:16px;font-weight:750;letter-spacing:-.35px}
+.application-section-heading p{margin:0;color:#829087;font-size:12px;line-height:1.6}
+.application-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px 18px}
+.application-fields label,.application-field-block{display:grid;gap:7px;min-width:0;color:#405348;font-size:12px;font-weight:700}
+.application-fields input,.application-fields select,.application-fields textarea,.application-field-block textarea{width:100%;min-width:0;border:1px solid #dfe8e1;border-radius:11px;background:#fbfdfb;color:#263b2f;padding:11px 13px;font:500 13px 'DM Sans',sans-serif;transition:border-color .18s ease,box-shadow .18s ease,background .18s ease}
+.application-fields input,.application-fields select{min-height:44px}
+.application-fields textarea,.application-field-block textarea{resize:vertical;line-height:1.65}
+.application-fields input:focus,.application-fields select:focus,.application-fields textarea:focus,.application-field-block textarea:focus{outline:0;border-color:#69a77e;background:#fff;box-shadow:0 0 0 3px rgba(39,134,92,.10)}
+.application-fields input[readonly]{background:#f2f6f2;color:#68796e}
+.application-field-wide{grid-column:1/-1}
+.application-field-block{max-width:none}
+.application-hint-inline{color:#8a988f;font-size:10px;font-weight:500}
+.application-region-status{display:flex;align-items:center;flex-wrap:wrap;gap:10px;color:#7b8b80;font-size:11px}
+.application-region-status p{margin:0}
+.application-upload{display:flex;align-items:center;gap:14px;padding:17px;border:1px dashed #a9c8b1;border-radius:14px;background:#f8fcf8;cursor:pointer}
+.application-upload-icon{flex:0 0 42px;display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#e6f3e9;color:#21764b;font-size:23px}
+.application-upload-copy{display:grid;gap:4px;min-width:0}
+.application-upload-copy strong{color:#345342;font-size:12px}
+.application-upload-copy small{color:#839087;font-size:11px;font-weight:400}
+.application-upload input{display:block;min-width:0;max-width:260px;margin-left:auto;font-size:11px}
+.application-upload-note{margin:9px 0 0 56px;color:#89968e;font-size:11px}
+.application-submit-row{display:flex;align-items:center;justify-content:space-between;gap:18px;padding-top:22px}
+.application-submit-row p{margin:0;color:#849087;font-size:11px;line-height:1.6}
+.application-submit{min-height:46px;padding:0 20px;border-radius:11px;white-space:nowrap}
+@media(max-width:700px){.application-page{padding:0 0 28px}.application-topline{margin-bottom:12px}.application-step{font-size:9px}.application-intro{padding:22px 19px;border-radius:17px}.application-intro-mark{display:none}.application-intro h1{font-size:27px;letter-spacing:-1px}.application-intro p{font-size:12px}.application-form-modern{padding:15px 16px;border-radius:17px}.application-form-section{padding:19px 0}.application-fields{grid-template-columns:1fr;gap:13px}.application-field-wide{grid-column:auto}.application-upload{align-items:flex-start;flex-wrap:wrap;padding:14px}.application-upload input{width:100%;max-width:none;margin:5px 0 0 56px}.application-upload-note{margin-left:0}.application-submit-row{align-items:stretch;flex-direction:column}.application-submit{width:100%}}
+@media(prefers-reduced-motion:reduce){.application-fields input,.application-fields select,.application-fields textarea,.application-field-block textarea{transition:none}}
