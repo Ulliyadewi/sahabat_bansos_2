@@ -498,3 +498,58 @@ h1, h2, h3, .brand, .landing-nav, .login-card h2, .topbar h1 {
   .register-form #data-desa > * { grid-column: 1 !important; }
   .auth-panel .login-card { padding: 19px 16px; }
 }
+
+
+/* Place the Sahabat Bansos logo directly above the centered login/register card */
+.login-shell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  min-height: 100svh;
+  width: 100%;
+  padding: 36px 20px;
+}
+.login-shell .auth-brand {
+  order: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin: 0 auto;
+  text-align: center;
+}
+.login-shell .auth-brand-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 0 auto;
+}
+.login-shell .auth-brand-link img {
+  display: block;
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+}
+.login-shell .auth-brand-link span {
+  line-height: 1.15;
+}
+.login-shell .auth-brand p {
+  margin: 7px 0 0;
+  text-align: center;
+}
+.login-shell .auth-panel {
+  order: 1;
+  width: min(100%, 760px);
+  max-width: 760px;
+  margin: 0 auto;
+}
+.login-shell .auth-heading { text-align: center; }
+@media (max-width: 700px) {
+  .login-shell { justify-content: flex-start; gap: 15px; padding: 25px 14px 32px; }
+  .login-shell .auth-brand-link img { width: 46px; height: 46px; }
+  .login-shell .auth-panel { width: 100%; max-width: 100%; }
+}
