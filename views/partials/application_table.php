@@ -81,6 +81,29 @@
             <?php endif; ?>
 
           <?php else: /* admin_pakar */ ?>
+            <?php if (in_array($r['status'], ['menunggu_petugas','perlu_perbaikan'], true)): ?>
+              <form method="post" class="stack">
+                <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
+                <input type="hidden" name="action" value="assign_officer">
+                <input type="hidden" name="id_permohonan" value="<?= h($r['id_permohonan']) ?>">
+                <label>Petugas survei
+                  <select name="id_petugas_tujuan" required>
+                    <option value="">Pilih petugas desa</option>
+                    <?php foreach (($officers ?? []) as $officer):
+                      $sameVillage = mb_strtolower(trim((string)$r['desa'])) === mb_strtolower(trim((string)$officer['nama_desa']))
+                        && mb_strtolower(trim((string)$r['kecamatan'])) === mb_strtolower(trim((string)$officer['kecamatan_desa']))
+                        && mb_strtolower(trim((string)$r['kabupaten_kota'])) === mb_strtolower(trim((string)$officer['kabupaten_desa']))
+                        && mb_strtolower(trim((string)$r['provinsi'])) === mb_strtolower(trim((string)$officer['provinsi_desa']));
+                      if (!$sameVillage) continue;
+                    ?>
+                      <option value="<?= h($officer['id_user']) ?>" <?= (int)($r['id_petugas'] ?? 0)===(int)$officer['id_user'] ? 'selected' : '' ?>><?= h($officer['nama']) ?> — <?= h($officer['nama_desa']) ?></option>
+                    <?php endforeach; ?>
+                  </select>
+                </label>
+                <button class="btn tiny primary" type="submit">Tetapkan petugas</button>
+              </form>
+            <?php elseif ($r['status'] === 'menunggu_persetujuan'): ?>
+              <a class="btn tiny primary" href="index.php?page=detail&id=<?= h($r['id_permohonan']) ?>">Detail pengajuan</a>
             <?php if ($r['status'] === 'menunggu_persetujuan'): ?>
               <a class="btn tiny primary" href="index.php?page=detail&id=<?= h($r['id_permohonan']) ?>">Detail pengajuan</a>
             <?php elseif ($r['status'] === 'menunggu_analisis'): ?>
