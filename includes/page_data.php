@@ -105,6 +105,10 @@ $statusCode = trim((string)($_GET['kode_pengajuan'] ?? ''));
 $statusResult = $statusCode !== '' ? find_application_by_code($pdo, $statusCode) : null;
 $statusNotFound = $statusCode !== '' && !$statusResult;
 
+// Notifikasi terbaru dan jumlah yang belum dibaca untuk akun aktif.
+$notifications = $user ? fetch_user_notifications($pdo,(int)$user['id_user'],8) : [];
+$unreadNotificationCount = $user ? count_unread_notifications($pdo,(int)$user['id_user']) : 0;
+
 // Notifikasi akun yang sedang login.
 $notifications = $user ? fetch_user_notifications($pdo,(int)$user['id_user'],8) : [];
 $unreadNotificationCount = $user ? count_unread_notifications($pdo,(int)$user['id_user']) : 0;
