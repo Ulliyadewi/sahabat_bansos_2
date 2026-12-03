@@ -190,3 +190,166 @@
     padding-bottom: 2px;
   }
 }
+
+
+/* Sahabat Bansos — modern floating navigation and refined typography */
+:root {
+  --font-display: 'Plus Jakarta Sans', 'Manrope', sans-serif;
+}
+h1, h2, h3, .brand, .landing-nav, .login-card h2, .topbar h1 {
+  font-family: var(--font-display);
+}
+.landing-page {
+  scroll-behavior: smooth;
+}
+.landing-nav {
+  position: sticky;
+  top: 14px;
+  z-index: 1000;
+  width: min(1180px, calc(100% - 36px));
+  max-width: 1180px;
+  margin: 14px auto 18px;
+  padding: 12px 18px;
+  border: 1px solid rgba(226, 231, 226, .9);
+  border-radius: 18px;
+  background: rgba(255,255,255,.88);
+  box-shadow: 0 12px 34px rgba(28, 55, 41, .10);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+.landing-nav .brand {
+  color: #20372d;
+  font-size: 16px;
+  letter-spacing: -.45px;
+}
+.landing-nav .brand-logo { width: 36px; height: 36px; }
+.landing-nav-links {
+  gap: 5px;
+  color: #68786d;
+  font-size: 11px;
+}
+.landing-nav-links > a:not(.btn) {
+  padding: 10px 11px;
+  border-radius: 10px;
+  transition: color .2s ease, background .2s ease;
+}
+.landing-nav-links > a:not(.btn):hover,
+.landing-nav-links > a:not(.btn).active {
+  color: #176b48;
+  background: #edf5ef;
+}
+.landing-nav-links .btn {
+  margin-left: 5px;
+  border-radius: 10px;
+}
+.landing-nav-links .btn.secondary {
+  background: #edf5ef;
+  color: #176b48;
+}
+.landing-nav-links .btn.primary {
+  background: #176b48;
+}
+.landing-nav-links .btn.primary:hover { background: #10583a; }
+.landing-hero h1 {
+  font-family: var(--font-display);
+  font-size: clamp(39px, 5vw, 65px);
+  line-height: 1.12;
+  letter-spacing: -2.8px;
+  font-weight: 800;
+  color: #20372d;
+}
+.landing-hero h1 em { color: #27865c; }
+.landing-heading h2, .landing-section h2 {
+  font-family: var(--font-display);
+  letter-spacing: -1.1px;
+  color: #243b30;
+}
+.status-section {
+  scroll-margin-top: 100px;
+  margin-top: 10px;
+  margin-bottom: 24px;
+  background: linear-gradient(135deg,#fff 0%,#f8fbf8 100%);
+  border-color: #e3ece4;
+  box-shadow: 0 18px 48px rgba(34,65,47,.07);
+}
+.status-section .eyebrow { color: #27865c; }
+.status-section .landing-heading h2 { font-size: clamp(25px,3vw,32px); }
+.status-search input {
+  min-height: 48px;
+  border: 1px solid #dfe7df;
+  border-radius: 12px;
+  padding: 12px 15px;
+  background: #fbfcfa;
+}
+.status-search input:focus {
+  outline: 0;
+  border-color: #4b9b70;
+  box-shadow: 0 0 0 3px rgba(39,134,92,.12);
+}
+.status-search .btn.primary { background: #176b48; border-radius: 11px; }
+.landing-section { scroll-margin-top: 112px; }
+.auth-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 5px;
+  margin: 0 0 27px;
+  border: 1px solid #e5ebe5;
+  border-radius: 14px;
+  background: #f2f6f2;
+  isolation: isolate;
+}
+.auth-switch a {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  min-height: 43px;
+  place-items: center;
+  border-radius: 10px;
+  color: #718076;
+  font-size: 13px;
+  font-weight: 700;
+  transition: color .25s ease;
+}
+.auth-switch a.active { color: #176b48; }
+.auth-switch-indicator {
+  position: absolute;
+  z-index: 0;
+  top: 5px;
+  bottom: 5px;
+  left: 5px;
+  width: calc(50% - 7px);
+  border: 1px solid #e1e9e2;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 3px 10px rgba(34,65,47,.07);
+  transition: transform .28s cubic-bezier(.2,.8,.2,1);
+}
+.auth-switch-indicator.to-register { transform: translateX(100%); }
+.login-card { overflow: hidden; }
+.login-card > .eyebrow { color: #27865c; }
+.login-intro h1 { font-family: var(--font-display); }
+@media (max-width: 800px) {
+  .landing-nav {
+    top: 8px;
+    width: calc(100% - 24px);
+    margin: 8px auto 14px;
+    padding: 9px 11px;
+    align-items: center;
+    border-radius: 15px;
+  }
+  .landing-nav .brand { font-size: 13px; gap: 7px; }
+  .landing-nav .brand-logo { width: 31px; height: 31px; }
+  .landing-nav-links { gap: 3px; }
+  .landing-nav-links > a:not(.btn) { display: none; }
+  .landing-nav-links .btn { margin-left: 2px; padding: 8px 10px; font-size: 10px; }
+  .status-section { margin: 10px 12px 20px; padding: 22px; }
+  .status-section .section-heading { gap: 8px; }
+  .status-input-row { display: flex; flex-direction: column; }
+  .status-input-row .btn { width: 100%; margin-top: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing-page { scroll-behavior: auto; }
+  .auth-switch-indicator, .auth-switch a, .landing-nav-links > a { transition: none; }
+}
