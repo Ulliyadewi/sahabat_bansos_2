@@ -47,12 +47,11 @@ function fetch_dashboard_rows(PDO $pdo, array $user): array {
         return $q->fetchAll();
     }
     if ($user['role'] === 'petugas') {
-        $q = $pdo->prepare("SELECT p.*, u.nama AS nama_akun_pemohon FROM permohonan p JOIN users u ON u.id_user=p.id_user WHERE p.status NOT IN ('hasil_tersedia','ditolak') AND (p.id_petugas=? OR (p.id_petugas IS NULL AND p.status='menunggu_petugas')) ORDER BY CASE p.status
-            WHEN 'menunggu_petugas' THEN 1
-            WHEN 'perlu_perbaikan' THEN 2
-            WHEN 'sedang_disurvei' THEN 3
-            WHEN 'menunggu_analisis' THEN 4
-            ELSE 5 END, p.tanggal_pengajuan ASC");
+        $q = $pdo->prepare("SELECT p.*, u.nama AS nama_akun_pemohon, pet.nama AS nama_petugas
+            FROM permohonan p JOIN users u ON u.id_user=p.id_user
+            LEFT JOIN users pet ON pet.id_user=p.id_petugas
+            WHERE p.status NOT IN ('hasil_tersedia','ditolak') AND p.id_petugas=?
+            ORDER BY CASE p.status WHEN 'perlu_perbaikan' THEN 1 WHEN 'menunggu_petugas' THEN 2 WHEN 'sedang_disurvei' THEN 3 WHEN 'menunggu_analisis' THEN 4 ELSE 5 END, p.tanggal_pengajuan ASC");
         $q->execute([$user['id_user']]);
         return $q->fetchAll();
     }
@@ -64,6 +63,13 @@ function fetch_dashboard_rows(PDO $pdo, array $user): array {
             WHEN 'menunggu_petugas' THEN 4
             WHEN 'perlu_perbaikan' THEN 5
             ELSE 6 END, p.id_permohonan DESC")->fetchAll();
+}
+
+function fetch_officers(PDO $pdo): array {
+    return $pdo->query("SELECT u.id_user,u.nama,u.username,u.id_kepala_desa,u.nama_desa,u.kecamatan_desa,u.kabupaten_desa,u.provinsi_desa,h.nama AS nama_kepala_desa FROM users u LEFT JOIN users h ON h.id_user=u.id_kepala_desa WHERE u.role='petugas' ORDER BY u.nama")->fetchAll();
+}
+function fetch_verified_villages(PDO $pdo): array {
+    return $pdo->query("SELECT id_user,nama,nama_desa,kecamatan_desa,kabupaten_desa,provinsi_desa FROM users WHERE role='masyarakat' AND jenis_akun='kepala_desa' AND status_verifikasi='terverifikasi' ORDER BY nama_desa")->fetchAll();
 }
 
 function fetch_history_rows(PDO $pdo, array $user): array {
@@ -223,6 +229,11 @@ function build_recommendation_payload(PDO $pdo, array $inference): array {
 
 
 /** Dokumen pemberitahuan yang sudah diterbitkan untuk satu permohonan. */
+function fetch_uploaded_application_documents(PDO $pdo, int $appId): array {
+    $q=$pdo->prepare('SELECT d.*,u.nama AS nama_pengunggah FROM dokumen_permohonan d LEFT JOIN users u ON u.id_user=d.diunggah_oleh WHERE d.id_permohonan=? ORDER BY d.tanggal_upload');
+    $q->execute([$appId]); return $q->fetchAll();
+}
+
 function fetch_application_documents(PDO $pdo, int $appId): array {
     $q = $pdo->prepare(
         'SELECT d.*,u.nama AS nama_penerbit
