@@ -85,7 +85,10 @@ $applicationDocuments = [];
 $answersByParameter = [];
 $historyRows = [];
 $villageAccountHistory = [];
-$pendingVillageAccounts = [];\n$officers = [];\n$verifiedVillages = [];\n$uploadedApplicationDocuments = [];
+$pendingVillageAccounts = [];
+$officers = [];
+$verifiedVillages = [];
+$uploadedApplicationDocuments = [];
 $parameters = [];
 $priorityCodes = [];
 $notifications = [];
@@ -123,8 +126,17 @@ if ($user && in_array($page, ['survey', 'review', 'documents', 'detail'], true))
         $page = 'dashboard';
 
     } else {
-        if (in_array($page, ['detail','review'], true)) {\n            $uploadedApplicationDocuments = fetch_uploaded_application_documents($pdo, $id);\n        }\n        if ($page === 'survey') {
+        // Ambil dokumen yang diunggah pada halaman detail dan review.
+        if (in_array($page, ['detail', 'review'], true)) {
+            $uploadedApplicationDocuments = fetch_uploaded_application_documents(
+                $pdo,
+                $id
+            );
+        }
+
+        if ($page === 'survey') {
             $answersByParameter = fetch_answers_by_parameter($pdo, $id);
+
             $parameters = $pdo->query(
                 'SELECT * FROM parameter ORDER BY id_parameter'
             )->fetchAll();
@@ -161,7 +173,10 @@ if ($user && $user['role'] === 'admin_pakar' && $page === 'village_history') {
 
 // Daftar akun menunggu verifikasi hanya diperlukan pada dashboard Admin/Pakar.
 if ($user && $user['role'] === 'admin_pakar' && $page === 'dashboard') {
-    $officers = fetch_officers($pdo);\n    $verifiedVillages = fetch_verified_villages($pdo);\n    $pendingVillageAccounts = $pdo->query("
+    $officers = fetch_officers($pdo);
+    $verifiedVillages = fetch_verified_villages($pdo);
+
+    $pendingVillageAccounts = $pdo->query("
         SELECT
             id_user,
             nama,
@@ -181,6 +196,7 @@ if ($user && $user['role'] === 'admin_pakar' && $page === 'dashboard') {
 
 // Pencarian status publik hanya menjalankan query jika kode diberikan.
 $statusCode = trim((string)($_GET['kode_pengajuan'] ?? ''));
+
 $statusResult = $statusCode !== ''
     ? find_application_by_code($pdo, $statusCode)
     : null;
