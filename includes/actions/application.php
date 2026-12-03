@@ -40,6 +40,14 @@ function action_create_application(PDO $pdo, array $u, int $appId): void {
     if ($applicationReason === '') throw new RuntimeException('Alasan pengajuan wajib diisi.');
     if (mb_strlen($applicationReason) > 1000) throw new RuntimeException('Alasan pengajuan maksimal 1000 karakter.');
 
+    // Dokumen wajib untuk kedua jalur pengajuan: mandiri maupun melalui desa.
+    $uploadedDocs = $_FILES['dokumen_pendukung'] ?? null;
+    if (!$uploadedDocs || !is_array($uploadedDocs['name'] ?? null)) {
+        throw new RuntimeException('Dokumen persyaratan wajib diunggah.');
+    }
+    $validDocumentNames = array_filter($uploadedDocs['name'], static fn($name) => trim((string)$name) !== '');
+    if (!$validDocumentNames) throw new RuntimeException('Unggah minimal satu dokumen persyaratan.');
+
     $metode = $jenisAkun === 'kepala_desa' ? 'melalui_desa' : 'mandiri';
     if ($metode === 'melalui_desa') {
         $sameVillage = mb_strtolower($village) === mb_strtolower((string)$u['nama_desa']);
