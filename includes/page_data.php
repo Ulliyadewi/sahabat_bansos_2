@@ -85,7 +85,7 @@ $applicationDocuments = [];
 $answersByParameter = [];
 $historyRows = [];
 $villageAccountHistory = [];
-$pendingVillageAccounts = [];
+$pendingVillageAccounts = [];\n$officers = [];\n$verifiedVillages = [];\n$uploadedApplicationDocuments = [];
 $parameters = [];
 $priorityCodes = [];
 $notifications = [];
@@ -123,7 +123,7 @@ if ($user && in_array($page, ['survey', 'review', 'documents', 'detail'], true))
         $page = 'dashboard';
 
     } else {
-        if ($page === 'survey') {
+        if (in_array($page, ['detail','review'], true)) {\n            $uploadedApplicationDocuments = fetch_uploaded_application_documents($pdo, $id);\n        }\n        if ($page === 'survey') {
             $answersByParameter = fetch_answers_by_parameter($pdo, $id);
             $parameters = $pdo->query(
                 'SELECT * FROM parameter ORDER BY id_parameter'
@@ -161,7 +161,7 @@ if ($user && $user['role'] === 'admin_pakar' && $page === 'village_history') {
 
 // Daftar akun menunggu verifikasi hanya diperlukan pada dashboard Admin/Pakar.
 if ($user && $user['role'] === 'admin_pakar' && $page === 'dashboard') {
-    $pendingVillageAccounts = $pdo->query("
+    $officers = fetch_officers($pdo);\n    $verifiedVillages = fetch_verified_villages($pdo);\n    $pendingVillageAccounts = $pdo->query("
         SELECT
             id_user,
             nama,
