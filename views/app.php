@@ -185,14 +185,6 @@ $cssFiles = ['base', 'buttons', 'forms', 'login', 'landing', 'layout', 'dashboar
 <?php elseif ($page === 'login' || $page === 'register'): ?>
 <?php /** login.php — halaman login. */ ?>
 <div class="login-shell">
-  <div class="login-intro">
-    <a class="brand large" href="index.php"><img class="brand-logo" src="assets/img/logo-sahabat-bansos.svg" alt=""><span>Sahabat Bansos</span></a>
-    <p class="eyebrow">SISTEM PAKAR BANTUAN SOSIAL</p>
-    <h1>Data terverifikasi.<br><em>Keputusan lebih terarah.</em></h1>
-    <p class="intro-copy">Portal pengajuan, survei lapangan, dan peninjauan hasil bantuan sosial dalam satu alur.</p>
-    <div class="login-steps"><span>01 · Ajukan</span><span>02 · Survei</span><span>03 · Tinjau</span></div>
-  </div>
-
   <section class="auth-panel" aria-labelledby="auth-title">
     <header class="auth-heading">
       <p class="eyebrow"><?= $page === 'register' ? 'PENDAFTARAN AKUN' : 'SELAMAT DATANG' ?></p>
