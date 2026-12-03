@@ -164,7 +164,7 @@ function priority_assistance_status(?string $priority): array {
     return [
         'kode' => 'bukan_prioritas',
         'label' => 'Tidak masuk kelompok prioritas bantuan',
-        'keterangan' => 'Kategori P7-P10 menunjukkan tingkat kerentanan rendah. Permohonan tidak dimasukkan ke kelompok prioritas bantuan, tetapi tetap dapat ditinjau Admin/Pakar dan tidak otomatis ditolak.',
+        'keterangan' => 'Kategori P7-P10 menunjukkan tingkat kerentanan rendah dan tidak direkomendasikan sebagai kelompok penerima bantuan berdasarkan klasifikasi sistem. Permohonan tidak masuk kelompok prioritas bantuan; keputusan administratif tetap ditetapkan Admin/Pakar sesuai kebijakan yang berlaku.',
         'masuk_prioritas' => false,
         'perlu_tinjauan' => true,
     ];
