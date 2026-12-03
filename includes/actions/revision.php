@@ -37,7 +37,7 @@ function action_assign_officer(PDO $pdo, array $u, int $appId): void {
             && mb_strtolower(trim((string)$app['kecamatan']))===mb_strtolower(trim((string)$officer['kecamatan_desa']))
             && mb_strtolower(trim((string)$app['kabupaten_kota']))===mb_strtolower(trim((string)$officer['kabupaten_desa']))
             && mb_strtolower(trim((string)$app['provinsi']))===mb_strtolower(trim((string)$officer['provinsi_desa']));
-        if (!$same) throw new RuntimeException('Petugas hanya dapat ditugaskan untuk permohonan dari wilayah desanya.');
+        if (!$same) throw new RuntimeException('Petugas hanya dapat ditugaskan untuk permohonan dari kabupaten/kota dan provinsi wilayah tugasnya.');
         $up=$pdo->prepare("UPDATE permohonan SET id_petugas=?,id_admin_penugas=?,tanggal_penugasan=NOW(),status='menunggu_petugas' WHERE id_permohonan=?");
         $up->execute([$officerId,(int)$u['id_user'],$appId]);
         log_application_history($pdo,$appId,(int)$u['id_user'],'petugas_ditugaskan','Admin menugaskan '.$officer['nama'].' untuk survei.',null,['id_petugas'=>$officerId]);
