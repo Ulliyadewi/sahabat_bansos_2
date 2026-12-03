@@ -26,20 +26,9 @@ END $$;
 CREATE INDEX IF NOT EXISTS idx_users_kepala_desa
     ON public.users(id_kepala_desa);
 
--- Pastikan akun yang menjadi induk benar-benar akun Kepala Desa.
-ALTER TABLE public.users
-    DROP CONSTRAINT IF EXISTS ck_petugas_village_head;
-
-ALTER TABLE public.users
-    ADD CONSTRAINT ck_petugas_village_head
-    CHECK (
-        (role <> 'petugas' AND id_kepala_desa IS NULL)
-        OR (role = 'petugas' AND id_kepala_desa IS NOT NULL)
-    ) NOT VALID;
-
--- NOT VALID menjaga akun petugas lama tetap ada, tetapi constraint berlaku
--- untuk baris baru/yang diperbarui. Admin perlu menghubungkan petugas lama
--- ke akun Kepala Desa sebelum melakukan VALIDATE CONSTRAINT.
+-- Validasi relasi petugas dilakukan pada proses pembuatan akun oleh Admin.
+-- Constraint keras tidak dipasang agar akun petugas lama tidak terkunci
+-- sebelum dipetakan ke akun Kepala Desa.
 
 -- 2. Catat siapa Admin yang menetapkan petugas dan kapan penugasan dibuat.
 ALTER TABLE public.permohonan
@@ -104,5 +93,3 @@ COMMIT;
 
 -- Catatan migrasi akun petugas lama:
 -- Hubungkan setiap role='petugas' ke id_user akun Kepala Desa yang sesuai.
--- Setelah semua petugas lama memiliki id_kepala_desa, jalankan:
--- ALTER TABLE public.users VALIDATE CONSTRAINT ck_petugas_village_head;
