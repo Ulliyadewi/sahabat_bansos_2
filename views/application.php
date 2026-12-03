@@ -52,9 +52,12 @@ $isVillage = ($user['jenis_akun'] ?? 'warga') === 'kepala_desa';
       <label>Kode pos (wajib)<input name="kode_pos" maxlength="5" pattern="[0-9]{5}" inputmode="numeric" required></label>
       <label class="field-wide">Alasan pengajuan<textarea name="alasan_pengajuan" rows="4" maxlength="1000" placeholder="Jelaskan kondisi atau kebutuhan yang menjadi alasan pengajuan bantuan." required></textarea></label>
     </div>
-    <label class="field-wide">Dokumen persyaratan (PDF/JPG/PNG, maksimal 5 file, 5 MB per file)
-      <input type="file" name="dokumen_pendukung[]" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple>
-    </label>
+    <div class="field-wide">
+      <label>Dokumen persyaratan <?= $isVillage ? 'warga yang diajukan melalui desa' : 'pengajuan mandiri' ?> (wajib)
+        <input type="file" name="dokumen_pendukung[]" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple required>
+      </label>
+      <p class="tiny muted-text">Unggah minimal 1 dokumen pendukung. Format PDF, JPG, atau PNG; maksimal 5 file dengan ukuran maksimal 5 MB per file.</p>
+    </div>
     <button class="btn primary" type="submit">Kirim permohonan <span>→</span></button>
   </form>
 </section>
