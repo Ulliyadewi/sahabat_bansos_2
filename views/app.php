@@ -48,6 +48,25 @@ $cssFiles = ['base', 'buttons', 'forms', 'login', 'landing', 'layout', 'dashboar
     </div>
   </nav>
 
+  <section class="landing-hero">
+    <div class="landing-hero-copy">
+      <p class="eyebrow">SISTEM INFORMASI BANTUAN SOSIAL</p>
+      <h1>Sahabat Bansos<br><em>Pendataan Lebih Terarah, Pelayanan Sosial Lebih Transparan.</em></h1>
+      <p class="intro-copy">Sahabat Bansos membantu proses pengajuan, pendataan kondisi rumah tangga, survei lapangan, dan analisis tingkat kerentanan masyarakat secara terintegrasi.</p>
+      <div class="landing-actions">
+        <a class="btn primary" href="index.php?page=register">Ajukan Permohonan <span>→</span></a>
+        <a class="btn secondary" href="#tentang">Pelajari Selengkapnya</a>
+      </div>
+    </div>
+    <div class="hero-illustration" aria-hidden="true">
+      <img class="hero-photo" src="assets/img/banner-bantuan.jpg" alt="Ilustrasi penyaluran bantuan sosial">
+      <div class="hero-note note-one">✓ Data aman dan tercatat</div>
+      <div class="hero-note note-two">Pantau proses kapan saja</div>
+    </div>
+  </section>
+
+
+
   <section class="landing-section status-section" id="status">
     <div class="section-heading landing-heading">
       <div>
@@ -78,22 +97,7 @@ $cssFiles = ['base', 'buttons', 'forms', 'login', 'landing', 'layout', 'dashboar
     <?php endif; ?>
   </section>
 
-  <section class="landing-hero">
-    <div class="landing-hero-copy">
-      <p class="eyebrow">SISTEM INFORMASI BANTUAN SOSIAL</p>
-      <h1>Sahabat Bansos<br><em>Pendataan Lebih Terarah, Pelayanan Sosial Lebih Transparan.</em></h1>
-      <p class="intro-copy">Sahabat Bansos membantu proses pengajuan, pendataan kondisi rumah tangga, survei lapangan, dan analisis tingkat kerentanan masyarakat secara terintegrasi.</p>
-      <div class="landing-actions">
-        <a class="btn primary" href="index.php?page=register">Ajukan Permohonan <span>→</span></a>
-        <a class="btn secondary" href="#tentang">Pelajari Selengkapnya</a>
-      </div>
-    </div>
-    <div class="hero-illustration" aria-hidden="true">
-      <img class="hero-photo" src="assets/img/banner-bantuan.jpg" alt="Ilustrasi penyaluran bantuan sosial">
-      <div class="hero-note note-one">✓ Data aman dan tercatat</div>
-      <div class="hero-note note-two">Pantau proses kapan saja</div>
-    </div>
-  </section>
+
 
   <section class="landing-section" id="tentang">
     <div class="landing-heading"><p class="eyebrow">TENTANG KAMI</p><h2>Mengenal Lebih Dekat Sahabat Bansos</h2><p>Teknologi Informasi untuk Mendukung Pengelolaan Bantuan Sosial.</p></div>
@@ -189,20 +193,23 @@ $cssFiles = ['base', 'buttons', 'forms', 'login', 'landing', 'layout', 'dashboar
     <div class="login-steps"><span>01 · Ajukan</span><span>02 · Survei</span><span>03 · Tinjau</span></div>
   </div>
 
-  <div class="login-card">
+  <section class="auth-panel" aria-labelledby="auth-title">
+    <header class="auth-heading">
+      <p class="eyebrow"><?= $page === 'register' ? 'PENDAFTARAN AKUN' : 'SELAMAT DATANG' ?></p>
+      <h2 id="auth-title"><?= $page === 'register' ? 'Buat akun Sahabat Bansos' : 'Masuk ke akun Sahabat Bansos' ?></h2>
+      <p class="muted-text"><?= $page === 'register' ? 'Lengkapi data berikut untuk membuat akun.' : 'Masuk untuk mengajukan dan memantau permohonan bantuan.' ?></p>
+    </header>
+    <div class="login-card">
     <nav class="auth-switch" aria-label="Pilihan autentikasi">
       <a href="index.php?page=login" class="<?= $page === 'login' ? 'active' : '' ?>" <?= $page === 'login' ? 'aria-current="page"' : '' ?>>Masuk</a>
       <a href="index.php?page=register" class="<?= $page === 'register' ? 'active' : '' ?>" <?= $page === 'register' ? 'aria-current="page"' : '' ?>>Daftar</a>
       <span class="auth-switch-indicator <?= $page === 'register' ? 'to-register' : '' ?>" aria-hidden="true"></span>
     </nav>
-    <p class="eyebrow"><?= $page === 'register' ? 'PENDAFTARAN AKUN' : 'SELAMAT DATANG' ?></p>
-    <h2><?= $page === 'register' ? 'Daftar akun Sahabat Bansos' : 'Masuk ke akun' ?></h2>
-    <p class="muted-text"><?= $page === 'register' ? 'Pilih jenis akun sesuai jalur pengajuan yang akan digunakan.' : 'Login untuk mengajukan dan memantau permohonan bantuan.' ?></p>
     <?php if ($flash): ?><div class="alert <?= h($flash['type']) ?>"><?= h($flash['message']) ?></div><?php endif; ?>
     <?php if ($loginError): ?><div class="alert danger"><?= h($loginError) ?></div><?php endif; ?>
 
     <?php if ($page === 'register'): ?>
-      <form method="post" enctype="multipart/form-data" action="index.php?page=register" class="stack">
+      <form method="post" enctype="multipart/form-data" action="index.php?page=register" class="stack register-form">
         <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
         <input type="hidden" name="action" value="register">
         <label>Nama lengkap pemilik akun<input name="nama_akun" maxlength="100" autocomplete="name" required placeholder="Nama lengkap"></label>
@@ -298,7 +305,8 @@ $cssFiles = ['base', 'buttons', 'forms', 'login', 'landing', 'layout', 'dashboar
       
       <p class="tiny muted-text">Untuk demo lokal. Password pada data SQL awal belum di-hash.</p>
     <?php endif; ?>
-  </div>
+    </div>
+  </section>
 </div>
 
 <?php endif; ?>
