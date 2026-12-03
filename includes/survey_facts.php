@@ -39,13 +39,9 @@ function build_fact_map(array $a): array {
         'Numpang/Tidak Layak',
     ]);
 
-    // Fakta 2: kerusakan bangunan berat. Hanya dipicu pilihan yang menyatakannya secara eksplisit.
-    $f2 = answer_is_one_of($a['PAR01'] ?? '', ['Milik Sendiri (Rusak Berat)']);
-
-    // Fakta 3: sumber air tidak layak. Bukan indikator sanitasi secara keseluruhan.
-    $f3 = answer_is_one_of($a['PAR02'] ?? '', [
-        'Sumur tidak terlindungi',
-        'Sungai/sumber tidak layak',
+    // Fakta 2: kerusakan bangunan berat.
+    $f2 = answer_is_one_of($a['PAR01'] ?? '', [
+        'Milik Sendiri (Rusak Berat)',
     ]);
 
     // Fakta 4: pekerjaan tidak stabil.
@@ -54,59 +50,99 @@ function build_fact_map(array $a): array {
         'Pekerjaan tidak tetap',
     ]);
 
-    // Fakta 5: keterbatasan aset/ekonomi. Tidak menebak pendapatan dari aset selain pilihan eksplisit.
-    $f5 = answer_is_one_of($a['PAR04'] ?? '', ['Tidak memiliki aset penting']);
-
-    // Fakta 6: kebutuhan kesehatan. Jawaban negatif tidak akan terbaca sebagai positif.
+    // Fakta 6: terdapat kebutuhan kesehatan.
     $f6 = answer_is_one_of($a['PAR09'] ?? '', [
         'Ada kebutuhan kesehatan',
         'Sakit kronis/kebutuhan kesehatan tinggi',
     ]);
 
-    // Fakta 7: kebutuhan terkait disabilitas.
-    $f7 = answer_is_one_of($a['PAR10'] ?? '', ['Ya, ada kebutuhan terkait disabilitas']);
+    // Fakta 7: terdapat kebutuhan terkait disabilitas.
+    $f7 = answer_is_one_of($a['PAR10'] ?? '', [
+        'Ya, ada kebutuhan terkait disabilitas',
+    ]);
 
-    // Fakta 11: beban tanggungan tinggi sesuai pilihan survei.
-    $f11 = answer_is_one_of($a['PAR06'] ?? '', ['3-4 Orang', '5 Orang atau Lebih']);
+    // Fakta 11: beban tanggungan tinggi.
+    $f11 = answer_is_one_of($a['PAR06'] ?? '', [
+        '3-4 Orang',
+        '5 Orang atau Lebih',
+    ]);
 
-    // Fakta kategori K03, K05, dan K07. Pemetaan hanya mengikuti label jawaban
-    // yang tersedia pada formulir; ambang operasional tetap perlu divalidasi pakar.
-    $f26 = answer_is_one_of($a['PAR03'] ?? '', ['Kayu bakar']);
-    $f27 = answer_is_one_of($a['PAR05'] ?? '', ['Daya listrik rendah', 'Tidak memiliki sambungan listrik']);
-    $f28 = answer_is_one_of($a['PAR07'] ?? '', ['SD atau tidak tamat SD']);
+    // Fakta turunan yang memiliki ID valid pada tabel fakta.
+    // ID 26, 27, dan 28 tidak digunakan karena tidak tersedia pada tabel fakta.
+    $f1001 = answer_is_one_of($a['PAR02'] ?? '', [
+        'Sumur tidak terlindungi',
+        'Sungai/sumber tidak layak',
+    ]);
+
+    $f1002 = answer_is_one_of($a['PAR03'] ?? '', [
+        'Kayu bakar',
+    ]);
+
+    $f1003 = answer_is_one_of($a['PAR04'] ?? '', [
+        'Aset terbatas',
+        'Tidak memiliki aset penting',
+    ]);
+
+    $f1004 = answer_is_one_of($a['PAR05'] ?? '', [
+        'Daya listrik rendah',
+        'Tidak memiliki sambungan listrik',
+    ]);
+
+    $f1005 = answer_is_one_of($a['PAR08'] ?? '', [
+        'Buruh/Pekerja Lepas/Tidak Bekerja',
+    ]);
+
+    $f1007 = answer_is_one_of($a['PAR09'] ?? '', [
+        'Sakit kronis/kebutuhan kesehatan tinggi',
+    ]);
+
+    $f1008 = $f7;
+
+    $f1010 = answer_is_one_of($a['PAR07'] ?? '', [
+        'SD atau tidak tamat SD',
+    ]);
+
+    $f1011 = answer_is_one_of($a['PAR09'] ?? '', [
+        'Sakit kronis/kebutuhan kesehatan tinggi',
+    ]);
 
     return [
-        1  => $tf($f1),
-        2  => $tf($f2),
-        3  => $tf($f3),
-        4  => $tf($f4),
-        5  => $tf($f5),
-        6  => $tf($f6),
-        7  => $tf($f7),
-        11 => $tf($f11),
-        26 => $tf($f26),
-        27 => $tf($f27),
-        28 => $tf($f28),
-        1001 => $tf($f3),
-        1002 => $tf($f26),
-        1003 => $tf(answer_is_one_of($a['PAR04'] ?? '', ['Aset terbatas', 'Tidak memiliki aset penting'])),
-        1004 => $tf($f27),
-        1005 => $tf(answer_is_one_of($a['PAR08'] ?? '', ['Buruh/Pekerja Lepas/Tidak Bekerja'])),
-        // Pendapatan per kapita belum tersedia pada formulir, sehingga tetap UNKNOWN
-        // dengan tidak membuat fakta input untuk 1006.
-        1007 => $tf($f6),
-        1008 => $tf($f7),
-        // Kebutuhan bantuan aktivitas sehari-hari belum ditanyakan oleh formulir.
-        1010 => $tf($f28),
-        1011 => $tf(answer_is_one_of($a['PAR09'] ?? '', ['Sakit kronis/kebutuhan kesehatan tinggi'])),
+        1    => $tf($f1),
+        2    => $tf($f2),
+        4    => $tf($f4),
+        6    => $tf($f6),
+        7    => $tf($f7),
+        11   => $tf($f11),
+        1001 => $tf($f1001),
+        1002 => $tf($f1002),
+        1003 => $tf($f1003),
+        1004 => $tf($f1004),
+        1005 => $tf($f1005),
+        1007 => $tf($f1007),
+        1008 => $tf($f1008),
+        1010 => $tf($f1010),
+        1011 => $tf($f1011),
     ];
 }
 
 /** id_fakta => id_parameter sumber jawaban surveinya. */
 function fact_answer_param_map(): array {
     return [
-        1 => 1, 2 => 1, 3 => 2, 4 => 8, 5 => 4, 6 => 9, 7 => 10, 11 => 6, 26 => 3, 27 => 5, 28 => 7,
-        1001 => 2, 1002 => 3, 1003 => 4, 1004 => 5, 1005 => 8, 1007 => 9, 1008 => 10, 1010 => 7, 1011 => 9,
+        1    => 1,
+        2    => 1,
+        4    => 8,
+        6    => 9,
+        7    => 10,
+        11   => 6,
+        1001 => 2,
+        1002 => 3,
+        1003 => 4,
+        1004 => 5,
+        1005 => 8,
+        1007 => 9,
+        1008 => 10,
+        1010 => 7,
+        1011 => 9,
     ];
 }
 
