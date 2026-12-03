@@ -185,6 +185,13 @@ $cssFiles = ['base', 'buttons', 'forms', 'login', 'landing', 'layout', 'dashboar
 <?php elseif ($page === 'login' || $page === 'register'): ?>
 <?php /** login.php — halaman login. */ ?>
 <div class="login-shell">
+  <header class="auth-brand" aria-label="Sahabat Bansos">
+    <a class="auth-brand-link" href="index.php">
+      <img src="assets/img/logo-sahabat-bansos.svg" alt="Logo Sahabat Bansos">
+      <span>Sahabat Bansos</span>
+    </a>
+    <p>Portal layanan pengajuan dan pemantauan bantuan sosial.</p>
+  </header>
   <section class="auth-panel" aria-labelledby="auth-title">
     <header class="auth-heading">
       <p class="eyebrow"><?= $page === 'register' ? 'PENDAFTARAN AKUN' : 'SELAMAT DATANG' ?></p>
