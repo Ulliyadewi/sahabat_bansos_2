@@ -15,7 +15,7 @@ function action_create_officer(PDO $pdo, array $u, int $appId): void {
     if (!$village) throw new RuntimeException('Pilih akun Kepala Desa yang sudah terverifikasi.');
     $q=$pdo->prepare('SELECT 1 FROM users WHERE username=? LIMIT 1'); $q->execute([$username]);
     if ($q->fetchColumn()) throw new RuntimeException('Username sudah digunakan.');
-    $q=$pdo->prepare("INSERT INTO users (nama,username,password_hash,role,jenis_akun,status_verifikasi,id_kepala_desa,nama_desa,kecamatan_desa,kabupaten_desa,provinsi_desa) VALUES (?,?,?,'petugas','petugas','terverifikasi',?,?,?,?,?)");
+    $q=$pdo->prepare("INSERT INTO users (nama,username,password_hash,role,jenis_akun,status_verifikasi,id_kepala_desa,nama_desa,kecamatan_desa,kabupaten_desa,provinsi_desa) VALUES (?,?,?,'petugas','warga','terverifikasi',?,?,?,?,?)");
     $q->execute([$name,$username,password_hash($password,PASSWORD_DEFAULT),$headId,$village['nama_desa'],$village['kecamatan_desa'],$village['kabupaten_desa'],$village['provinsi_desa']]);
     flash('Akun petugas berhasil dibuat dan dikaitkan dengan desa '.$village['nama_desa'].'.');
     redirect_to('dashboard');
