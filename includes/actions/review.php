@@ -159,13 +159,31 @@ function action_approve_analysis(PDO $pdo, array $u, int $appId): void {
         }
         log_application_history($pdo,$appId,(int)$u['id_user'],'hasil_diverifikasi',
             'Admin/Pakar menetapkan hasil akhir '.$priority.' dan menyetujui analisis.',$oldVerification,$newVerification,(int)$latest['id_hasil']);
+
+        // Surat PDF diterbitkan otomatis setelah verifikasi Admin/Pakar, bukan saat inferensi mentah selesai.
+        $verifiedAnalysis = $latest;
+        $verifiedAnalysis['status_analisis'] = 'terverifikasi';
+        $verifiedAnalysis['kode_prioritas'] = $priority;
+        $verifiedAnalysis['alasan_hasil'] = $reason;
+        $documentId = issue_result_document($pdo,$app,$verifiedAnalysis,$u);
+        log_application_history($pdo,$appId,(int)$u['id_user'],'dokumen_diterbitkan',
+            'Surat pemberitahuan hasil diterbitkan otomatis setelah verifikasi.',null,['id_dokumen'=>$documentId],(int)$latest['id_hasil']);
+
+        $priorityLabel = preg_replace('/^PRI/','P',$priority);
+        notify_application_parties(
+            $pdo,$app,
+            'Hasil permohonan telah diverifikasi',
+            'Hasil analisis '.$priorityLabel.' telah diverifikasi. Surat pemberitahuan resmi tersedia untuk diunduh dalam format PDF.',
+            'download_document.php?id='.$documentId,
+            'success'
+        );
         $pdo->commit();
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         throw $e;
     }
 
-    flash('Hasil telah diverifikasi. Masyarakat dapat melihat hasil pembaruan data.');
+    flash('Hasil telah diverifikasi. Surat PDF diterbitkan otomatis dan notifikasi dikirim kepada akun pemohon serta Kepala Desa jika terhubung.');
     header('Location: index.php?page=review&id=' . $appId);
     exit;
 }
