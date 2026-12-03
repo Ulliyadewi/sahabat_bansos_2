@@ -172,7 +172,7 @@ $cssFiles = ['base', 'buttons', 'forms', 'login', 'landing', 'layout', 'dashboar
     <?php if ($loginError): ?><div class="alert danger"><?= h($loginError) ?></div><?php endif; ?>
 
     <?php if ($page === 'register'): ?>
-      <form method="post" action="index.php?page=register" class="stack">
+      <form method="post" enctype="multipart/form-data" action="index.php?page=register" class="stack">
         <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
         <input type="hidden" name="action" value="register">
         <label>Nama lengkap pemilik akun<input name="nama_akun" maxlength="100" autocomplete="name" required placeholder="Nama lengkap"></label>
@@ -200,6 +200,7 @@ $cssFiles = ['base', 'buttons', 'forms', 'login', 'landing', 'layout', 'dashboar
           <p id="reg-wilayah-status" class="tiny muted-text" role="status" aria-live="polite">Data wilayah akan dimuat saat memilih akun Kepala Desa.</p>
           <button id="reg-wilayah-retry" class="btn secondary tiny" type="button" hidden>Coba Lagi</button>
           <label>Nomor identitas / SK kepala desa<input name="nomor_identitas_desa" maxlength="100" placeholder="Nomor SK atau identitas jabatan"></label>
+          <label>Dokumen identitas / SK Kepala Desa (PDF/JPG/PNG, maksimal 5 file, 5 MB per file)<input type="file" name="dokumen_kepala_desa[]" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple></label>
         </div>
         <label>Username<input name="username" minlength="3" maxlength="50" pattern="[A-Za-z0-9_.-]+" autocomplete="username" required placeholder="Buat username"></label>
         <label>Password<input name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="Minimal 8 karakter"></label>

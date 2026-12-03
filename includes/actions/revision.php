@@ -1,6 +1,39 @@
 <?php
 /** Fitur revisi: akun petugas, penugasan Admin, dan dokumen permohonan. */
 
+/** Simpan dokumen pendukung pendaftaran Kepala Desa pada bucket privat. */
+function upload_village_registration_files(PDO $pdo, int $userId, array $files): void {
+    $baseUrl = rtrim((string)(getenv('SUPABASE_URL') ?: ''), '/');
+    $serviceKey = (string)(getenv('SUPABASE_SERVICE_ROLE_KEY') ?: '');
+    if ($baseUrl === '' || $serviceKey === '') throw new RuntimeException('Unggah dokumen belum dikonfigurasi pada server.');
+    $names = $files['name'] ?? [];
+    $validNames = array_filter($names, static fn($name) => trim((string)$name) !== '');
+    if (count($validNames) > 5) throw new RuntimeException('Maksimal 5 dokumen pendaftaran dapat diunggah.');
+    $allowed = ['application/pdf'=>'pdf', 'image/jpeg'=>'jpg', 'image/png'=>'png'];
+    for ($i = 0; $i < count($names); $i++) {
+        if (($files['error'][$i] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) continue;
+        if (($files['error'][$i] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) throw new RuntimeException('Dokumen pendaftaran gagal diunggah.');
+        $size = (int)$files['size'][$i];
+        if ($size < 1 || $size > 5 * 1024 * 1024) throw new RuntimeException('Ukuran setiap dokumen maksimal 5 MB.');
+        $tmp = $files['tmp_name'][$i];
+        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($tmp);
+        if (!isset($allowed[$mime])) throw new RuntimeException('Format dokumen hanya PDF, JPG, atau PNG.');
+        $original = basename((string)$files['name'][$i]);
+        $path = 'registrasi-kepala-desa/' . $userId . '/' . bin2hex(random_bytes(12)) . '.' . $allowed[$mime];
+        $bytes = file_get_contents($tmp);
+        if ($bytes === false) throw new RuntimeException('Berkas pendaftaran tidak dapat dibaca.');
+        $ch = curl_init($baseUrl . '/storage/v1/object/dokumen-permohonan/' . $path);
+        curl_setopt_array($ch, [CURLOPT_POST=>true, CURLOPT_POSTFIELDS=>$bytes, CURLOPT_RETURNTRANSFER=>true, CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$serviceKey, 'apikey: '.$serviceKey, 'Content-Type: '.$mime, 'x-upsert: false'], CURLOPT_TIMEOUT=>45]);
+        $response = curl_exec($ch);
+        $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $error = curl_error($ch);
+        curl_close($ch);
+        if ($response === false || $http < 200 || $http >= 300) throw new RuntimeException('Supabase Storage menolak dokumen pendaftaran (HTTP '.$http.'). '.$error);
+        $q = $pdo->prepare('INSERT INTO dokumen_registrasi_kepala_desa (id_user,nama_asli,storage_bucket,storage_path,mime_type,ukuran_bytes) VALUES (?,?,?,?,?,?)');
+        $q->execute([$userId, $original, 'dokumen-permohonan', $path, $mime, $size]);
+    }
+}
+
 function action_create_officer(PDO $pdo, array $u, int $appId): void {
     require_role(['admin_pakar']);
     $name=trim((string)($_POST['nama_petugas'] ?? ''));
@@ -37,7 +70,7 @@ function action_assign_officer(PDO $pdo, array $u, int $appId): void {
             && mb_strtolower(trim((string)$app['kecamatan']))===mb_strtolower(trim((string)$officer['kecamatan_desa']))
             && mb_strtolower(trim((string)$app['kabupaten_kota']))===mb_strtolower(trim((string)$officer['kabupaten_desa']))
             && mb_strtolower(trim((string)$app['provinsi']))===mb_strtolower(trim((string)$officer['provinsi_desa']));
-        if (!$same) throw new RuntimeException('Petugas hanya dapat ditugaskan untuk permohonan dari wilayah desanya.');
+        if (!$same) throw new RuntimeException('Petugas hanya dapat ditugaskan untuk permohonan dari kabupaten/kota dan provinsi wilayah tugasnya.');
         $up=$pdo->prepare("UPDATE permohonan SET id_petugas=?,id_admin_penugas=?,tanggal_penugasan=NOW(),status='menunggu_petugas' WHERE id_permohonan=?");
         $up->execute([$officerId,(int)$u['id_user'],$appId]);
         log_application_history($pdo,$appId,(int)$u['id_user'],'petugas_ditugaskan','Admin menugaskan '.$officer['nama'].' untuk survei.',null,['id_petugas'=>$officerId]);

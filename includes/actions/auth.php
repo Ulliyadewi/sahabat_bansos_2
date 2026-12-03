@@ -48,6 +48,7 @@ function action_register(PDO $pdo): void {
     $kabupaten = trim((string)($_POST['kabupaten_desa'] ?? ''));
     $provinsi = trim((string)($_POST['provinsi_desa'] ?? ''));
     $nomorIdentitas = trim((string)($_POST['nomor_identitas_desa'] ?? ''));
+    $registrationDocuments = $_FILES['dokumen_kepala_desa'] ?? null;
 
     if (!in_array($jenisAkun, ['warga','kepala_desa'], true)) throw new RuntimeException('Jenis akun tidak valid.');
     if ($accountName === '' || $nik === '' || $username === '' || $password === '') throw new RuntimeException('Nama lengkap, NIK, username, dan password wajib diisi.');
@@ -94,12 +95,19 @@ function action_register(PDO $pdo): void {
         }
     }
 
+    if ($jenisAkun === 'kepala_desa') {
+        if (empty($registrationDocuments) || !is_array($registrationDocuments['name'] ?? null)) throw new RuntimeException('Dokumen identitas/SK Kepala Desa wajib disertakan.');
+        $validFiles = array_filter($registrationDocuments['name'], static fn($name) => trim((string)$name) !== '');
+        if (!$validFiles) throw new RuntimeException('Unggah minimal satu dokumen identitas/SK Kepala Desa.');
+    }
+
     $status = $jenisAkun === 'kepala_desa' ? 'menunggu' : 'terverifikasi';
     $pdo->beginTransaction();
     try {
         $query = $pdo->prepare("INSERT INTO users (nama,nik,username,password_hash,role,jenis_akun,status_verifikasi,nama_desa,kecamatan_desa,kabupaten_desa,provinsi_desa,nomor_identitas_desa) VALUES (?,?, ?,?,'masyarakat',?,?,?,?,?,?,?)");
         $query->execute([$accountName,$nik,$username,password_hash($password,PASSWORD_DEFAULT),$jenisAkun,$status,$namaDesa,$kecamatan,$kabupaten,$provinsi,$nomorIdentitas]);
         $newUserId = (int)$pdo->lastInsertId('users_id_user_seq');
+        if ($jenisAkun === 'kepala_desa') upload_village_registration_files($pdo, $newUserId, $registrationDocuments);
         // Jika warga baru mendaftar setelah pernah diajukan Kepala Desa, tautkan riwayatnya berdasarkan NIK.
         if ($jenisAkun === 'warga') {
             $link = $pdo->prepare('UPDATE permohonan SET id_user_pemohon=? WHERE nik_pemohon=? AND id_user_pemohon IS NULL');
