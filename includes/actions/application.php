@@ -90,6 +90,7 @@ function action_create_application(PDO $pdo, array $u, int $appId): void {
         $code = application_code($id);
         $up = $pdo->prepare('UPDATE permohonan SET kode_pengajuan=? WHERE id_permohonan=?');
         $up->execute([$code,$id]);
+        upload_application_files($pdo, $id, (int)$u['id_user']);
         $pdo->commit();
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
