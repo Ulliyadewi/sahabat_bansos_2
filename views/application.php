@@ -71,6 +71,44 @@ $isVillage = ($user['jenis_akun'] ?? 'warga') === 'kepala_desa';
             <div class="application-region-status"><span class="application-region-status-dot"></span><p id="wilayah-status" role="status" aria-live="polite">Menghubungkan ke layanan data wilayah Indonesia...</p><button id="wilayah-retry" class="btn secondary tiny" type="button" hidden>Coba Lagi</button></div>
           <?php endif; ?>
 
+
+        </div>
+        <label>Kode pos <span class="application-hint-inline">5 angka</span><input name="kode_pos" maxlength="5" pattern="[0-9]{5}" inputmode="numeric" required placeholder="Contoh: 59567"></label>
+      </div>
+    </section>
+
+    <section class="application-form-section">
+      <div class="application-section-heading">
+        <span class="application-section-number">03</span>
+        <div><h2>Alasan pengajuan</h2><p>Ceritakan kondisi atau kebutuhan yang menjadi dasar pengajuan bantuan.</p></div>
+      </div>
+      <label class="application-field-block">Alasan pengajuan
+        <textarea name="alasan_pengajuan" rows="4" maxlength="1000" placeholder="Jelaskan kondisi ekonomi, kebutuhan, atau situasi yang relevan..." required></textarea>
+      </label>
+    </section>
+
+    <section class="application-form-section">
+      <div class="application-section-heading">
+        <span class="application-section-number">04</span>
+        <div><h2>Dokumen pendukung</h2><p>Unggah dokumen untuk membantu proses pemeriksaan permohonan.</p></div>
+      </div>
+      <label class="application-upload" for="application-documents">
+        <span class="application-upload-icon" aria-hidden="true">↑</span>
+        <span class="application-upload-copy"><strong>Pilih dokumen persyaratan</strong><small><?= $isVillage ? 'Unggah berkas milik warga yang diajukan melalui akun Kepala Desa.' : 'Unggah berkas persyaratan untuk pengajuan mandiri.' ?></small><span class="application-upload-action">Klik untuk memilih berkas</span></span>
+        <input id="application-documents" type="file" name="dokumen_pendukung[]" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple required>
+      </label>
+      <div id="application-file-list" class="application-file-list" aria-live="polite"><span>Belum ada dokumen yang dipilih.</span></div>
+      <p class="application-upload-note">Format PDF, JPG, atau PNG · Minimal 1 dan maksimal 5 file · Maksimal 5 MB untuk setiap file.</p>
+      <p id="application-file-error" class="application-file-error" role="alert" hidden></p>
+    </section>
+
+    <div class="application-submit-row">
+      <p>Pastikan seluruh data sudah benar sebelum mengirim permohonan.</p>
+      <button class="btn primary application-submit" type="submit">Kirim permohonan <span aria-hidden="true">→</span></button>
+    </div>
+  </form>
+</div>
+
 <script>
 (function () {
   'use strict';
@@ -112,42 +150,6 @@ $isVillage = ($user['jenis_akun'] ?? 'warga') === 'kepala_desa';
   });
 })();
 </script>
-        </div>
-        <label>Kode pos <span class="application-hint-inline">5 angka</span><input name="kode_pos" maxlength="5" pattern="[0-9]{5}" inputmode="numeric" required placeholder="Contoh: 59567"></label>
-      </div>
-    </section>
-
-    <section class="application-form-section">
-      <div class="application-section-heading">
-        <span class="application-section-number">03</span>
-        <div><h2>Alasan pengajuan</h2><p>Ceritakan kondisi atau kebutuhan yang menjadi dasar pengajuan bantuan.</p></div>
-      </div>
-      <label class="application-field-block">Alasan pengajuan
-        <textarea name="alasan_pengajuan" rows="4" maxlength="1000" placeholder="Jelaskan kondisi ekonomi, kebutuhan, atau situasi yang relevan..." required></textarea>
-      </label>
-    </section>
-
-    <section class="application-form-section">
-      <div class="application-section-heading">
-        <span class="application-section-number">04</span>
-        <div><h2>Dokumen pendukung</h2><p>Unggah dokumen untuk membantu proses pemeriksaan permohonan.</p></div>
-      </div>
-      <label class="application-upload" for="application-documents">
-        <span class="application-upload-icon" aria-hidden="true">↑</span>
-        <span class="application-upload-copy"><strong>Pilih dokumen persyaratan</strong><small><?= $isVillage ? 'Unggah berkas milik warga yang diajukan melalui akun Kepala Desa.' : 'Unggah berkas persyaratan untuk pengajuan mandiri.' ?></small><span class="application-upload-action">Klik untuk memilih berkas</span></span>
-        <input id="application-documents" type="file" name="dokumen_pendukung[]" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple required>
-      </label>
-      <div id="application-file-list" class="application-file-list" aria-live="polite"><span>Belum ada dokumen yang dipilih.</span></div>
-      <p class="application-upload-note">Format PDF, JPG, atau PNG · Minimal 1 dan maksimal 5 file · Maksimal 5 MB untuk setiap file.</p>
-      <p id="application-file-error" class="application-file-error" role="alert" hidden></p>
-    </section>
-
-    <div class="application-submit-row">
-      <p>Pastikan seluruh data sudah benar sebelum mengirim permohonan.</p>
-      <button class="btn primary application-submit" type="submit">Kirim permohonan <span aria-hidden="true">→</span></button>
-    </div>
-  </form>
-</div>
 
 <?php if (!$isVillage): ?>
 <script>
