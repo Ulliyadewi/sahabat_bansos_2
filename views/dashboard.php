@@ -81,6 +81,29 @@ $bannerText = [
   </section>
 
 <?php else: ?>
+  <section class="content-card" id="petugas">
+    <div class="section-heading"><div><p class="eyebrow">MANAJEMEN PETUGAS</p><h2>Buat akun petugas desa</h2><p>Setiap petugas memiliki akun sendiri dan terhubung ke satu akun Kepala Desa terverifikasi.</p></div></div>
+    <form method="post" class="application-form">
+      <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
+      <input type="hidden" name="action" value="create_officer">
+      <label>Nama petugas<input name="nama_petugas" maxlength="100" required></label>
+      <label>Username<input name="username_petugas" minlength="3" maxlength="50" pattern="[A-Za-z0-9_.-]{3,50}" required></label>
+      <label>Password awal<input type="password" name="password_petugas" minlength="8" required></label>
+      <label>Akun Kepala Desa
+        <select name="id_kepala_desa" required><option value="">Pilih desa</option>
+          <?php foreach ($verifiedVillages as $village): ?>
+            <option value="<?= h($village['id_user']) ?>"><?= h($village['nama_desa'].' — '.$village['nama'].' ('.$village['kecamatan_desa'].', '.$village['kabupaten_desa'].')') ?></option>
+          <?php endforeach; ?>
+        </select>
+      </label>
+      <button class="btn primary" type="submit">Buat akun petugas</button>
+    </form>
+    <h3>Daftar petugas</h3>
+    <div class="table-wrap"><table><thead><tr><th>Nama</th><th>Username</th><th>Desa</th><th>Kepala Desa</th></tr></thead><tbody>
+    <?php foreach ($officers as $officer): ?><tr><td><?= h($officer['nama']) ?></td><td><?= h($officer['username']) ?></td><td><?= h($officer['nama_desa'] ?? 'Belum dipetakan') ?></td><td><?= h($officer['nama_kepala_desa'] ?? '—') ?></td></tr><?php endforeach; ?>
+    <?php if (!$officers): ?><tr><td colspan="4">Belum ada akun petugas.</td></tr><?php endif; ?>
+    </tbody></table></div>
+  </section>
   <section class="content-card">
     <div class="section-heading"><div><p class="eyebrow">VERIFIKASI AKUN</p><h2>Pendaftaran kepala desa</h2><p>Periksa identitas wilayah sebelum memberikan akses pengajuan melalui desa.</p></div></div>
     <?php if (!$pendingVillageAccounts): ?>
