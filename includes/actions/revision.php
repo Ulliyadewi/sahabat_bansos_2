@@ -151,6 +151,20 @@ function action_update_officer(PDO $pdo, array $u, int $appId): void {
     $headQ = $pdo->prepare("SELECT id_user,nama_desa,kecamatan_desa,kabupaten_desa,provinsi_desa FROM users WHERE id_user=? AND role='masyarakat' AND jenis_akun='kepala_desa' AND status_verifikasi='terverifikasi'");
     $headQ->execute([$headId]); $head = $headQ->fetch();
     if (!$head) throw new RuntimeException('Pilih Kepala Desa yang sudah terverifikasi.');
+
+    $currentQ = $pdo->prepare("SELECT id_user,kecamatan_desa,kabupaten_desa,provinsi_desa FROM users WHERE id_user=? AND role='petugas'");
+    $currentQ->execute([$id]); $currentOfficer = $currentQ->fetch();
+    if (!$currentOfficer) throw new RuntimeException('Akun petugas tidak ditemukan.');
+
+    $hasActiveJobs = $pdo->prepare("SELECT COUNT(*) FROM permohonan WHERE id_petugas=? AND status NOT IN ('hasil_tersedia','ditolak')");
+    $hasActiveJobs->execute([$id]);
+    $districtChanged = mb_strtolower(trim((string)$currentOfficer['kecamatan_desa'])) !== mb_strtolower(trim((string)$head['kecamatan_desa']))
+        || mb_strtolower(trim((string)$currentOfficer['kabupaten_desa'])) !== mb_strtolower(trim((string)$head['kabupaten_desa']))
+        || mb_strtolower(trim((string)$currentOfficer['provinsi_desa'])) !== mb_strtolower(trim((string)$head['provinsi_desa']));
+    if ($districtChanged && (int)$hasActiveJobs->fetchColumn() > 0) {
+        throw new RuntimeException('Wilayah petugas tidak dapat dipindahkan selama masih memiliki permohonan aktif. Selesaikan atau alihkan tugas terlebih dahulu.');
+    }
+
     $check = $pdo->prepare("SELECT 1 FROM users WHERE username=? AND id_user<>? LIMIT 1");
     $check->execute([$username,$id]);
     if ($check->fetchColumn()) throw new RuntimeException('Username sudah digunakan akun lain.');
