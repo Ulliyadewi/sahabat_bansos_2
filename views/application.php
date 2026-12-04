@@ -336,4 +336,31 @@ $isVillage = ($user['jenis_akun'] ?? 'warga') === 'kepala_desa';
   loadProvinces();
 })();
 </script>
+<?php else: ?>
+<script>
+(function () {
+  const postalInput = document.getElementById('application-postal-code');
+  const postalStatus = document.getElementById('postal-code-status');
+  const params = new URLSearchParams({
+    level: 'postal_code_by_name',
+    province: <?= json_encode((string)($user['provinsi_desa'] ?? ''), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>,
+    regency: <?= json_encode((string)($user['kabupaten_desa'] ?? ''), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>,
+    district: <?= json_encode((string)($user['kecamatan_desa'] ?? ''), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>,
+    village: <?= json_encode((string)($user['nama_desa'] ?? ''), JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP) ?>
+  });
+  fetch('api/wilayah.php?' + params.toString(), { headers: { Accept: 'application/json' }, credentials: 'same-origin' })
+    .then(function (response) { return response.json().then(function (payload) { if (!response.ok) throw new Error(payload.error || 'Kode pos tidak ditemukan.'); return payload; }); })
+    .then(function (payload) {
+      const value = String(payload?.data?.kode_pos || '');
+      if (!/^[0-9]{5}$/.test(value)) throw new Error('Kode pos tidak tersedia.');
+      postalInput.value = value;
+      postalStatus.textContent = 'Kode pos otomatis sesuai alamat desa pada akun Kepala Desa.';
+    })
+    .catch(function (error) {
+      console.error(error);
+      postalInput.value = '';
+      postalStatus.textContent = 'Kode pos belum ditemukan otomatis. Periksa kembali alamat desa pada akun Kepala Desa.';
+    });
+})();
+</script>
 <?php endif; ?>
