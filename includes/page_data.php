@@ -89,6 +89,7 @@ $pendingVillageAccounts = [];
 $officers = [];
 $verifiedVillages = [];
 $uploadedApplicationDocuments = [];
+$villageRegistrationDocuments = [];
 $parameters = [];
 $priorityCodes = [];
 $notifications = [];
@@ -175,6 +176,15 @@ if ($user && $user['role'] === 'admin_pakar' && $page === 'village_history') {
 if ($user && $user['role'] === 'admin_pakar' && $page === 'dashboard') {
     $officers = fetch_officers($pdo);
     $verifiedVillages = fetch_verified_villages($pdo);
+    $villageRegistrationDocuments = fetch_village_registration_documents($pdo);
+    foreach ($villageRegistrationDocuments as &$registrationDocument) {
+        $registrationDocument['signed_url'] = create_private_storage_signed_url(
+            (string)$registrationDocument['storage_bucket'],
+            (string)$registrationDocument['storage_path'],
+            900
+        );
+    }
+    unset($registrationDocument);
 
     $pendingVillageAccounts = $pdo->query("
         SELECT
