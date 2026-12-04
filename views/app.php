@@ -486,7 +486,7 @@ $bannerText = [
                 <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
                 <input type="hidden" name="action" value="take_survey">
                 <input type="hidden" name="id_permohonan" value="<?= h($r['id_permohonan']) ?>">
-                <button class="btn tiny primary" type="submit"><?= empty($r['id_petugas']) ? 'Mulai survei' : 'Perbaiki survei' ?></button>
+                <button class="btn tiny primary" type="submit"><?= $r['status'] === 'perlu_perbaikan' ? 'Perbaiki survei' : 'Mulai survei' ?></button>
               </form>
             <?php elseif ((int)$r['id_petugas'] === (int)$user['id_user'] && $r['status'] === 'sedang_disurvei'): ?>
               <a class="btn tiny primary" href="index.php?page=survey&id=<?= h($r['id_permohonan']) ?>">Isi survei</a>
