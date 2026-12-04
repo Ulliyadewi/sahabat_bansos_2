@@ -640,7 +640,7 @@ $bannerText = [
 
           <?php else: /* admin_pakar */ ?>
             <?php if (in_array($r['status'], ['menunggu_petugas','perlu_perbaikan'], true)): ?>
-              <?php $districtOfficers = array_values(array_filter($officers, static fn($o) => mb_strtolower(trim((string)$o['kecamatan_desa'])) === mb_strtolower(trim((string)$r['kecamatan'])) && mb_strtolower(trim((string)$o['kabupaten_desa'])) === mb_strtolower(trim((string)$r['kabupaten_kota'])) && mb_strtolower(trim((string)$o['provinsi_desa'])) === mb_strtolower(trim((string)$r['provinsi'])))); ?>
+              <?php $districtOfficers = array_values(array_filter($officers, static fn($o) => normalize_region_name($o['kecamatan_desa']) === normalize_region_name($r['kecamatan']) && normalize_region_name($o['kabupaten_desa']) === normalize_region_name($r['kabupaten_kota']) && normalize_region_name($o['provinsi_desa']) === normalize_region_name($r['provinsi']))); ?>
               <?php if ($districtOfficers): ?><form method="post" class="admin-assign-form">
                 <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="action" value="assign_officer"><input type="hidden" name="id_permohonan" value="<?= h($r['id_permohonan']) ?>">
                 <select name="id_petugas_tujuan" required><option value="">Pilih petugas kecamatan ini</option><?php foreach ($districtOfficers as $o): ?><option value="<?= h($o['id_user']) ?>" <?= (int)($r['id_petugas'] ?? 0)===(int)$o['id_user']?'selected':'' ?>><?= h($o['nama']) ?> · <?= h($o['nama_desa']) ?></option><?php endforeach; ?></select>
