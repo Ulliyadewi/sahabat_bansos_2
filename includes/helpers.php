@@ -7,6 +7,13 @@ function h($value): string {
     return htmlspecialchars((string)($value ?? ''), ENT_QUOTES, 'UTF-8');
 }
 
+/** Normalisasi nama wilayah untuk pencocokan lintas sumber data administrasi. */
+function normalize_region_name($value): string {
+    $name = mb_strtolower(trim((string)($value ?? '')));
+    $name = preg_replace('/^(provinsi|kabupaten|kab\\.?|kota|administrasi|kecamatan|kec\\.?|kelurahan|kel\\.?|desa)\\s*/u', '', $name) ?? $name;
+    return preg_replace('/[^a-z0-9]/u', '', $name) ?? '';
+}
+
 function application_code(int $id, ?string $date = null): string {
     $timestamp = $date ? strtotime($date) : time();
     $day = $timestamp !== false ? date('Ymd', $timestamp) : date('Ymd');
