@@ -67,6 +67,7 @@ function page_title(string $page): string {
         'documents' => 'Arsip Dokumen Hasil',
         'history' => 'Riwayat Pengajuan',
         'village_history' => 'Riwayat Pendaftaran Kepala Desa',
+        'officers' => 'Manajemen Petugas',
         'detail' => 'Detail Pengajuan',
         default  => 'Dashboard',
     };
