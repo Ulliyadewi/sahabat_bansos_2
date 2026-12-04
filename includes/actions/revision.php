@@ -75,9 +75,9 @@ function action_assign_officer(PDO $pdo, array $u, int $appId): void {
                           WHERE u.id_user=? AND u.role='petugas'");
         $q->execute([$officerId]); $officer=$q->fetch();
         if (!$officer) throw new RuntimeException('Petugas tidak terhubung dengan akun Kepala Desa terverifikasi.');
-        $sameDistrict = mb_strtolower(trim((string)$app['kecamatan'])) === mb_strtolower(trim((string)$officer['kecamatan_desa']))
-            && mb_strtolower(trim((string)$app['kabupaten_kota'])) === mb_strtolower(trim((string)$officer['kabupaten_desa']))
-            && mb_strtolower(trim((string)$app['provinsi'])) === mb_strtolower(trim((string)$officer['provinsi_desa']));
+        $sameDistrict = normalize_region_name($app['kecamatan']) === normalize_region_name($officer['kecamatan_desa'])
+            && normalize_region_name($app['kabupaten_kota']) === normalize_region_name($officer['kabupaten_desa'])
+            && normalize_region_name($app['provinsi']) === normalize_region_name($officer['provinsi_desa']);
         if (!$sameDistrict) throw new RuntimeException('Penugasan ditolak: petugas hanya dapat menerima permohonan dari kecamatan yang sama dalam kabupaten/kota dan provinsi yang sama.');
         $up=$pdo->prepare("UPDATE permohonan SET id_petugas=?,id_admin_penugas=?,tanggal_penugasan=NOW(),status='menunggu_petugas' WHERE id_permohonan=?");
         $up->execute([$officerId,(int)$u['id_user'],$appId]);
