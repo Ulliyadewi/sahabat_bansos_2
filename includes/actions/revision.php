@@ -51,7 +51,7 @@ function action_create_officer(PDO $pdo, array $u, int $appId): void {
     $q=$pdo->prepare("INSERT INTO users (nama,username,password_hash,role,jenis_akun,status_verifikasi,id_kepala_desa,nama_desa,kecamatan_desa,kabupaten_desa,provinsi_desa) VALUES (?,?,?,'petugas','warga','terverifikasi',?,?,?,?,?)");
     $q->execute([$name,$username,password_hash($password,PASSWORD_DEFAULT),$headId,$village['nama_desa'],$village['kecamatan_desa'],$village['kabupaten_desa'],$village['provinsi_desa']]);
     flash('Akun petugas berhasil dibuat dan dikaitkan dengan desa '.$village['nama_desa'].'.');
-    redirect_to('dashboard');
+    redirect_to('officers');
 }
 
 function action_assign_officer(PDO $pdo, array $u, int $appId): void {
@@ -173,7 +173,7 @@ function action_update_officer(PDO $pdo, array $u, int $appId): void {
         if (!$exists->fetchColumn()) throw new RuntimeException('Akun petugas tidak ditemukan.');
     }
     flash('Data petugas berhasil diperbarui.');
-    redirect_to('dashboard');
+    redirect_to('officers');
 }
 
 function action_delete_officer(PDO $pdo, array $u, int $appId): void {
@@ -187,5 +187,5 @@ function action_delete_officer(PDO $pdo, array $u, int $appId): void {
     $q->execute([$id]);
     if ($q->rowCount() !== 1) throw new RuntimeException('Akun petugas tidak ditemukan.');
     flash('Akun petugas berhasil dihapus.');
-    redirect_to('dashboard');
+    redirect_to('officers');
 }
