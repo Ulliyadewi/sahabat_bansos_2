@@ -30,6 +30,8 @@ function dispatch_action(PDO $pdo): void {
     $handlers = [
         'create_application' => 'action_create_application',
         'create_officer' => 'action_create_officer',
+        'update_officer' => 'action_update_officer',
+        'delete_officer' => 'action_delete_officer',
         'assign_officer' => 'action_assign_officer', // masyarakat / kepala desa terverifikasi
         'verify_village_account' => 'action_verify_village_account', // admin_pakar / kepala desa terverifikasi
         'approve_application' => 'action_approve_application', // admin_pakar
