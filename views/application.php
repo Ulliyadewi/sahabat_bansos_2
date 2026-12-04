@@ -274,8 +274,10 @@ $isVillage = ($user['jenis_akun'] ?? 'warga') === 'kepala_desa';
 
   const postalInput = document.getElementById('application-postal-code');
   const postalStatus = document.getElementById('postal-code-status');
+  let postalRequestId = 0;
 
   async function loadPostalCode(villageCode) {
+    const requestId = ++postalRequestId;
     postalInput.value = '';
     postalInput.readOnly = true;
     postalInput.placeholder = 'Memuat kode pos...';
@@ -290,6 +292,7 @@ $isVillage = ($user['jenis_akun'] ?? 'warga') === 'kepala_desa';
       });
       const payload = await response.json();
       const value = String(payload?.data?.kode_pos || '');
+      if (requestId !== postalRequestId) return;
       if (!response.ok || !/^[0-9]{5}$/.test(value)) {
         throw new Error(payload?.error || 'Kode pos belum tersedia untuk wilayah ini.');
       }
@@ -297,6 +300,7 @@ $isVillage = ($user['jenis_akun'] ?? 'warga') === 'kepala_desa';
       postalInput.placeholder = 'Kode pos terisi otomatis';
       postalStatus.textContent = 'Kode pos berhasil ditemukan dari data desa/kelurahan.';
     } catch (error) {
+      if (requestId !== postalRequestId) return;
       console.error(error);
       postalInput.value = '';
       postalInput.readOnly = false;
@@ -309,6 +313,7 @@ $isVillage = ($user['jenis_akun'] ?? 'warga') === 'kepala_desa';
     const selectedCode = village.selectedOptions[0]?.dataset.code;
     if (selectedCode) loadPostalCode(selectedCode);
     else {
+      postalRequestId++;
       postalInput.value = '';
       postalInput.readOnly = true;
       postalInput.placeholder = 'Pilih desa/kelurahan terlebih dahulu';
@@ -318,7 +323,9 @@ $isVillage = ($user['jenis_akun'] ?? 'warga') === 'kepala_desa';
 
   district.addEventListener('change', async function () {
     resetBelow(2);
+    postalRequestId++;
     postalInput.value = '';
+    postalInput.readOnly = true;
     postalInput.placeholder = 'Pilih desa/kelurahan terlebih dahulu';
     postalStatus.textContent = 'Kode pos akan terisi setelah desa/kelurahan dipilih.';
     const code = district.selectedOptions[0]?.dataset.code;
