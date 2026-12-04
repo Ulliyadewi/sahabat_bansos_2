@@ -31,7 +31,7 @@ function fetchWilayahJson(string $url): ?array {
         $context = stream_context_create(['http' => [
             'method' => 'GET',
             'timeout' => 15,
-            'header' => "Accept: application/json\\r\\nUser-Agent: SahabatBansos/1.0\\r\\n"
+            'header' => "Accept: application/json\r\nUser-Agent: SahabatBansos/1.0\r\n"
         ]]);
         $body = @file_get_contents($url, false, $context);
         if (!is_string($body)) return null;
