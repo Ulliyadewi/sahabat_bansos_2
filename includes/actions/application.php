@@ -169,16 +169,12 @@ function action_take_survey(PDO $pdo, array $u, int $appId): void {
         $q=$pdo->prepare("SELECT p.id_permohonan
                            FROM permohonan p
                            JOIN users pet ON pet.id_user=p.id_petugas AND pet.role='petugas'
-                           JOIN users kepala ON kepala.id_user=pet.id_kepala_desa
-                                AND kepala.role='masyarakat'
-                                AND kepala.jenis_akun='kepala_desa'
-                                AND kepala.status_verifikasi='terverifikasi'
                            WHERE p.id_permohonan=?
                              AND p.id_petugas=?
                              AND p.status IN ('menunggu_petugas','perlu_perbaikan')
-                             AND lower(btrim(p.kecamatan))=lower(btrim(kepala.kecamatan_desa))
-                             AND lower(btrim(p.kabupaten_kota))=lower(btrim(kepala.kabupaten_desa))
-                             AND lower(btrim(p.provinsi))=lower(btrim(kepala.provinsi_desa))
+                             AND lower(btrim(p.kecamatan))=lower(btrim(pet.kecamatan_desa))
+                             AND lower(btrim(p.kabupaten_kota))=lower(btrim(pet.kabupaten_desa))
+                             AND lower(btrim(p.provinsi))=lower(btrim(pet.provinsi_desa))
                            FOR UPDATE OF p");
         $q->execute([$appId,(int)$u['id_user']]);
         if (!$q->fetchColumn()) throw new RuntimeException('Tugas tidak tersedia: tugas harus ditetapkan Admin dan berada di kecamatan petugas sendiri.');
