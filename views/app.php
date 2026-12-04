@@ -542,8 +542,8 @@ $bannerText = [
 <?php elseif ($user['role'] === 'petugas'): ?>
   <section class="content-card" id="survei">
     <div class="section-heading"><div>
-      <p class="eyebrow">DAFTAR KERJA</p><h2>Permohonan dan tugas survei</h2>
-      <p>Lihat tugas yang sudah ditetapkan Admin untuk kecamatan tempat kamu bertugas, lalu mulai atau lanjutkan survei.</p>
+      <p class="eyebrow">ANTREAN TUGAS SURVEI</p><h2>Permohonan untuk wilayah tugas</h2>
+      <p>Wilayah kerja: <strong><?= h($user['kecamatan_desa'] ?? 'Kecamatan belum diatur') ?></strong>, <?= h($user['kabupaten_desa'] ?? '') ?>, <?= h($user['provinsi_desa'] ?? '') ?>. Daftar ini hanya menampilkan tugas yang sudah ditetapkan Admin untuk akunmu.</p>
     </div></div>
     <div class="filter-bar">
       <label>Filter tugas
@@ -571,7 +571,7 @@ $bannerText = [
     </thead>
     <tbody>
     <?php if (!$rows): ?>
-      <tr><td colspan="8" class="empty">Belum ada permohonan pada daftar ini.</td></tr>
+      <tr><td colspan="8" class="empty">Belum ada tugas dari Admin untuk wilayah kecamatan akun ini. Hubungi Admin jika seharusnya ada penugasan.</td></tr>
     <?php endif; ?>
 
     <?php foreach ($rows as $r):
