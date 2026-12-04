@@ -638,7 +638,14 @@ $bannerText = [
             <?php endif; ?>
 
           <?php else: /* admin_pakar */ ?>
-            <?php if ($r['status'] === 'menunggu_persetujuan'): ?>
+            <?php if (in_array($r['status'], ['menunggu_petugas','perlu_perbaikan'], true)): ?>
+              <?php $districtOfficers = array_values(array_filter($officers, static fn($o) => mb_strtolower(trim((string)$o['kecamatan_desa'])) === mb_strtolower(trim((string)$r['kecamatan'])) && mb_strtolower(trim((string)$o['kabupaten_desa'])) === mb_strtolower(trim((string)$r['kabupaten_kota'])) && mb_strtolower(trim((string)$o['provinsi_desa'])) === mb_strtolower(trim((string)$r['provinsi'])))); ?>
+              <?php if ($districtOfficers): ?><form method="post" class="admin-assign-form">
+                <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="action" value="assign_officer"><input type="hidden" name="id_permohonan" value="<?= h($r['id_permohonan']) ?>">
+                <select name="id_petugas_tujuan" required><option value="">Pilih petugas kecamatan ini</option><?php foreach ($districtOfficers as $o): ?><option value="<?= h($o['id_user']) ?>" <?= (int)($r['id_petugas'] ?? 0)===(int)$o['id_user']?'selected':'' ?>><?= h($o['nama']) ?> · <?= h($o['nama_desa']) ?></option><?php endforeach; ?></select>
+                <button class="btn tiny primary" type="submit">Lempar tugas</button></form>
+              <?php else: ?><small class="cell-sub">Belum ada petugas di kecamatan ini.</small><?php endif; ?>
+            <?php elseif ($r['status'] === 'menunggu_persetujuan'): ?>
               <a class="btn tiny primary" href="index.php?page=detail&id=<?= h($r['id_permohonan']) ?>">Detail pengajuan</a>
             <?php elseif ($r['status'] === 'menunggu_analisis'): ?>
               <a class="btn tiny primary" href="index.php?page=review&id=<?= h($r['id_permohonan']) ?>">Tinjau hasil <span>→</span></a>
