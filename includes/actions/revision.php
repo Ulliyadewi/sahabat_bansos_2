@@ -185,9 +185,9 @@ function action_delete_officer(PDO $pdo, array $u, int $appId): void {
     require_role(['admin_pakar']);
     $id = (int)($_POST['id_petugas'] ?? 0);
     if ($id < 1) throw new RuntimeException('ID petugas tidak valid.');
-    $check = $pdo->prepare("SELECT COUNT(*) FROM permohonan WHERE id_petugas=? AND status NOT IN ('hasil_tersedia','ditolak')");
+    $check = $pdo->prepare("SELECT COUNT(*) FROM permohonan WHERE id_petugas=?");
     $check->execute([$id]);
-    if ((int)$check->fetchColumn() > 0) throw new RuntimeException('Petugas masih memiliki permohonan aktif. Alihkan atau selesaikan tugas sebelum menghapus akun.');
+    if ((int)$check->fetchColumn() > 0) throw new RuntimeException('Akun petugas memiliki riwayat penugasan. Untuk menjaga riwayat permohonan, penghapusan hanya tersedia jika petugas belum pernah menerima penugasan.');
     $q = $pdo->prepare("DELETE FROM users WHERE id_user=? AND role='petugas'");
     $q->execute([$id]);
     if ($q->rowCount() !== 1) throw new RuntimeException('Akun petugas tidak ditemukan.');
