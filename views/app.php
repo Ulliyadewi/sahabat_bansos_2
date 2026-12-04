@@ -324,7 +324,7 @@ $cssFiles = ['base', 'buttons', 'forms', 'login', 'landing', 'layout', 'dashboar
         <a class="nav-link <?= $page === 'survey' ? 'active' : '' ?>" href="index.php?page=dashboard#survei"><span>⌕</span> Tugas Survei</a>
       <?php endif; ?>
       <?php if ($user['role'] === 'admin_pakar'): ?>
-        <a class="nav-link" href="index.php?page=dashboard#petugas"><span>♙</span> Manajemen Petugas</a>
+        <a class="nav-link <?= $page === 'officers' ? 'active' : '' ?>" href="index.php?page=officers"><span>♙</span> Manajemen Petugas</a>
         <a class="nav-link <?= $page === 'village_history' ? 'active' : '' ?>" href="index.php?page=village_history"><span>▤</span> Riwayat Akun Kepala Desa</a>
         <a class="nav-link <?= $page === 'rules' ? 'active' : '' ?>" href="index.php?page=rules"><span>⌘</span> Basis Aturan Pakar</a>
       <?php endif; ?>
@@ -689,41 +689,6 @@ $bannerText = [
         </td></tr>
       <?php endforeach; ?></tbody></table></div>
     <?php endif; ?>
-  </section>
-
-  <section class="content-card officer-management" id="petugas">
-    <div class="section-heading"><div><p class="eyebrow">MANAJEMEN PETUGAS</p><h2>Kelola akun petugas</h2><p>Admin dapat menambah, memperbarui, dan menghapus akun petugas. Wilayah tugas mengikuti kecamatan Kepala Desa yang dipilih.</p></div></div>
-    <form method="post" class="officer-create-form">
-      <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
-      <input type="hidden" name="action" value="create_officer">
-      <label>Nama petugas<input name="nama_petugas" maxlength="100" required placeholder="Nama lengkap petugas"></label>
-      <label>Username<input name="username_petugas" minlength="3" maxlength="50" pattern="[A-Za-z0-9_.-]+" required placeholder="Username login"></label>
-      <label>Password awal<input type="password" name="password_petugas" minlength="8" required placeholder="Minimal 8 karakter"></label>
-      <label>Kepala Desa / wilayah tugas<select name="id_kepala_desa" required><option value="">Pilih Kepala Desa terverifikasi</option><?php foreach ($verifiedVillages as $village): ?><option value="<?= h($village['id_user']) ?>"><?= h($village['nama_desa']) ?> · <?= h($village['kecamatan_desa']) ?>, <?= h($village['kabupaten_desa']) ?></option><?php endforeach; ?></select></label>
-      <button class="btn primary" type="submit">Tambah petugas</button>
-    </form>
-    <div class="table-wrap"><table><thead><tr><th>Petugas</th><th>Username</th><th>Kecamatan</th><th>Kepala Desa</th><th>Perbarui data</th><th>Hapus</th></tr></thead><tbody>
-      <?php if (!$officers): ?><tr><td colspan="6" class="empty">Belum ada akun petugas.</td></tr><?php endif; ?>
-      <?php foreach ($officers as $officer): ?><tr>
-        <td><strong><?= h($officer['nama']) ?></strong><small class="cell-sub"><?= h($officer['nama_desa'] ?? '—') ?></small></td>
-        <td><?= h($officer['username']) ?></td>
-        <td><?= h($officer['kecamatan_desa'] ?? '—') ?><small class="cell-sub"><?= h($officer['kabupaten_desa'] ?? '') ?></small></td>
-        <td><?= h($officer['nama_kepala_desa'] ?? '—') ?></td>
-        <td>
-          <details class="officer-edit-details"><summary class="btn tiny secondary">Edit</summary>
-            <form method="post" class="officer-edit-form">
-              <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="action" value="update_officer"><input type="hidden" name="id_petugas" value="<?= h($officer['id_user']) ?>">
-              <label>Nama<input name="nama_petugas" value="<?= h($officer['nama']) ?>" maxlength="100" required></label>
-              <label>Username<input name="username_petugas" value="<?= h($officer['username']) ?>" maxlength="50" pattern="[A-Za-z0-9_.-]+" required></label>
-              <label>Ganti password (opsional)<input type="password" name="password_petugas" minlength="8" placeholder="Kosongkan jika tidak diubah"></label>
-              <label>Kepala Desa<select name="id_kepala_desa" required><?php foreach ($verifiedVillages as $village): ?><option value="<?= h($village['id_user']) ?>" <?= (int)$officer['id_kepala_desa']===(int)$village['id_user']?'selected':'' ?>><?= h($village['nama_desa']) ?> · <?= h($village['kecamatan_desa']) ?></option><?php endforeach; ?></select></label>
-              <button class="btn tiny primary" type="submit">Simpan perubahan</button>
-            </form>
-          </details>
-        </td>
-        <td><form method="post" onsubmit="return confirm('Hapus akun petugas ini?')" ><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="action" value="delete_officer"><input type="hidden" name="id_petugas" value="<?= h($officer['id_user']) ?>"><button class="btn tiny danger-outline" type="submit">Hapus</button></form></td>
-      </tr><?php endforeach; ?>
-    </tbody></table></div>
   </section>
 
   <section class="content-card">
@@ -1296,6 +1261,52 @@ $rows = $historyRows;
   </table>
 </div>
 
+</section>
+
+<?php elseif ($page === 'officers' && $user['role'] === 'admin_pakar'): ?>
+<section class="officer-page">
+  <section class="officer-page-intro">
+    <div>
+      <p class="eyebrow">ADMINISTRASI AKUN</p>
+      <h2>Manajemen Petugas</h2>
+      <p>Kelola akun petugas lapangan, atur kecamatan tugas, dan perbarui kredensial tanpa memenuhi halaman dashboard.</p>
+    </div>
+    <div class="officer-page-count"><strong><?= count($officers) ?></strong><span>Petugas terdaftar</span></div>
+  </section>
+    <section class="content-card officer-management" id="petugas">
+    <div class="section-heading"><div><p class="eyebrow">MANAJEMEN PETUGAS</p><h2>Kelola akun petugas</h2><p>Admin dapat menambah, memperbarui, dan menghapus akun petugas. Wilayah tugas mengikuti kecamatan Kepala Desa yang dipilih.</p></div></div>
+    <form method="post" class="officer-create-form">
+      <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
+      <input type="hidden" name="action" value="create_officer">
+      <label>Nama petugas<input name="nama_petugas" maxlength="100" required placeholder="Nama lengkap petugas"></label>
+      <label>Username<input name="username_petugas" minlength="3" maxlength="50" pattern="[A-Za-z0-9_.-]+" required placeholder="Username login"></label>
+      <label>Password awal<input type="password" name="password_petugas" minlength="8" required placeholder="Minimal 8 karakter"></label>
+      <label>Kepala Desa / wilayah tugas<select name="id_kepala_desa" required><option value="">Pilih Kepala Desa terverifikasi</option><?php foreach ($verifiedVillages as $village): ?><option value="<?= h($village['id_user']) ?>"><?= h($village['nama_desa']) ?> · <?= h($village['kecamatan_desa']) ?>, <?= h($village['kabupaten_desa']) ?></option><?php endforeach; ?></select></label>
+      <button class="btn primary" type="submit">Tambah petugas</button>
+    </form>
+    <div class="table-wrap"><table><thead><tr><th>Petugas</th><th>Username</th><th>Kecamatan</th><th>Kepala Desa</th><th>Perbarui data</th><th>Hapus</th></tr></thead><tbody>
+      <?php if (!$officers): ?><tr><td colspan="6" class="empty">Belum ada akun petugas.</td></tr><?php endif; ?>
+      <?php foreach ($officers as $officer): ?><tr>
+        <td><strong><?= h($officer['nama']) ?></strong><small class="cell-sub"><?= h($officer['nama_desa'] ?? '—') ?></small></td>
+        <td><?= h($officer['username']) ?></td>
+        <td><?= h($officer['kecamatan_desa'] ?? '—') ?><small class="cell-sub"><?= h($officer['kabupaten_desa'] ?? '') ?></small></td>
+        <td><?= h($officer['nama_kepala_desa'] ?? '—') ?></td>
+        <td>
+          <details class="officer-edit-details"><summary class="btn tiny secondary">Edit</summary>
+            <form method="post" class="officer-edit-form">
+              <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="action" value="update_officer"><input type="hidden" name="id_petugas" value="<?= h($officer['id_user']) ?>">
+              <label>Nama<input name="nama_petugas" value="<?= h($officer['nama']) ?>" maxlength="100" required></label>
+              <label>Username<input name="username_petugas" value="<?= h($officer['username']) ?>" maxlength="50" pattern="[A-Za-z0-9_.-]+" required></label>
+              <label>Ganti password (opsional)<input type="password" name="password_petugas" minlength="8" placeholder="Kosongkan jika tidak diubah"></label>
+              <label>Kepala Desa<select name="id_kepala_desa" required><?php foreach ($verifiedVillages as $village): ?><option value="<?= h($village['id_user']) ?>" <?= (int)$officer['id_kepala_desa']===(int)$village['id_user']?'selected':'' ?>><?= h($village['nama_desa']) ?> · <?= h($village['kecamatan_desa']) ?></option><?php endforeach; ?></select></label>
+              <button class="btn tiny primary" type="submit">Simpan perubahan</button>
+            </form>
+          </details>
+        </td>
+        <td><form method="post" onsubmit="return confirm('Hapus akun petugas ini?')" ><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="action" value="delete_officer"><input type="hidden" name="id_petugas" value="<?= h($officer['id_user']) ?>"><button class="btn tiny danger-outline" type="submit">Hapus</button></form></td>
+      </tr><?php endforeach; ?>
+    </tbody></table></div>
+  </section>
 </section>
 
 <?php elseif ($page === 'village_history'): ?>
