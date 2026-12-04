@@ -77,7 +77,17 @@ function fetch_dashboard_rows(PDO $pdo, array $user): array {
 }
 
 function fetch_officers(PDO $pdo): array {
-    return $pdo->query("SELECT u.id_user,u.nama,u.username,u.id_kepala_desa,u.nama_desa,u.kecamatan_desa,u.kabupaten_desa,u.provinsi_desa,h.nama AS nama_kepala_desa FROM users u LEFT JOIN users h ON h.id_user=u.id_kepala_desa WHERE u.role='petugas' ORDER BY u.kecamatan_desa,u.nama")->fetchAll();
+    return $pdo->query("SELECT
+        u.id_user,u.nama,u.username,u.id_kepala_desa,
+        COALESCE(NULLIF(u.nama_desa,''),h.nama_desa) AS nama_desa,
+        COALESCE(NULLIF(u.kecamatan_desa,''),h.kecamatan_desa) AS kecamatan_desa,
+        COALESCE(NULLIF(u.kabupaten_desa,''),h.kabupaten_desa) AS kabupaten_desa,
+        COALESCE(NULLIF(u.provinsi_desa,''),h.provinsi_desa) AS provinsi_desa,
+        h.nama AS nama_kepala_desa
+        FROM users u
+        LEFT JOIN users h ON h.id_user=u.id_kepala_desa
+        WHERE u.role='petugas'
+        ORDER BY COALESCE(NULLIF(u.kecamatan_desa,''),h.kecamatan_desa),u.nama")->fetchAll();
 }
 
 function fetch_village_registration_documents(PDO $pdo): array {
