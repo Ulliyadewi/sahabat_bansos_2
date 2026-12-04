@@ -159,3 +159,33 @@
   }
 
 }
+
+@media(max-width:800px) {
+  .officer-page-intro {
+    align-items:flex-start;
+    flex-direction:column;
+    padding:19px;
+  }
+
+  .officer-page-count {
+    justify-items:start;
+    min-width:100%;
+  }
+
+  .officer-create-form {
+    grid-template-columns:1fr;
+    padding:14px;
+  }
+
+  .officer-create-form>.btn {
+    width:100%;
+  }
+
+  .officer-management {
+    padding:14px;
+  }
+
+  .officer-edit-form {
+    width:min(260px,68vw);
+  }
+}
