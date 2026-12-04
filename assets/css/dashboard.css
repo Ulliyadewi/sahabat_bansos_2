@@ -133,3 +133,164 @@
   margin-bottom:0;
 }
 
+/* Halaman khusus manajemen petugas */
+.officer-page {
+  display:grid;
+  gap:18px;
+  min-width:0;
+}
+
+.officer-page-intro {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:22px;
+  padding:24px 26px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:linear-gradient(135deg,#fff 0%,#f8f7ff 100%);
+}
+
+.officer-page-intro h2 {
+  margin:0 0 7px;
+  font-size:20px;
+  letter-spacing:-.5px;
+}
+
+.officer-page-intro p:not(.eyebrow) {
+  margin:0;
+  max-width:620px;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.7;
+}
+
+.officer-page-count {
+  display:grid;
+  justify-items:center;
+  gap:3px;
+  min-width:120px;
+  padding:13px 18px;
+  border:1px solid #e7e3f7;
+  border-radius:13px;
+  background:#fff;
+}
+
+.officer-page-count strong {
+  color:var(--purple);
+  font-size:27px;
+  line-height:1.1;
+}
+
+.officer-page-count span {
+  color:var(--muted);
+  font-size:10px;
+}
+
+.officer-management {
+  min-width:0;
+}
+
+.officer-create-form {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+  align-items:end;
+  margin:0 0 22px;
+  padding:18px;
+  border:1px solid var(--line);
+  border-radius:13px;
+  background:#faf9ff;
+}
+
+.officer-create-form label,
+.officer-edit-form label {
+  display:grid;
+  gap:7px;
+  min-width:0;
+  color:var(--ink);
+  font-size:11px;
+  font-weight:700;
+}
+
+.officer-create-form input,
+.officer-create-form select,
+.officer-edit-form input,
+.officer-edit-form select {
+  width:100%;
+  min-width:0;
+  min-height:40px;
+  padding:10px 11px;
+  border:1px solid #e4e0f0;
+  border-radius:9px;
+  background:#fff;
+  color:var(--ink);
+  font:inherit;
+  font-weight:400;
+}
+
+.officer-create-form input:focus,
+.officer-create-form select:focus,
+.officer-edit-form input:focus,
+.officer-edit-form select:focus {
+  outline:0;
+  border-color:var(--purple2);
+  box-shadow:0 0 0 3px #6c59d91a;
+}
+
+.officer-create-form>.btn {
+  justify-self:start;
+  min-width:160px;
+}
+
+.officer-management .table-wrap {
+  width:100%;
+  overflow-x:auto;
+  border:1px solid var(--line);
+  border-radius:11px;
+}
+
+.officer-management table {
+  width:100%;
+  min-width:920px;
+  border-collapse:collapse;
+}
+
+.officer-management th,
+.officer-management td {
+  padding:13px 12px;
+  vertical-align:top;
+}
+
+.officer-edit-details {
+  min-width:210px;
+}
+
+.officer-edit-details>summary {
+  display:inline-flex;
+  cursor:pointer;
+  list-style:none;
+}
+
+.officer-edit-details>summary::-webkit-details-marker {
+  display:none;
+}
+
+.officer-edit-form {
+  display:grid;
+  gap:10px;
+  width:min(270px,70vw);
+  margin-top:12px;
+  padding:13px;
+  border:1px solid var(--line);
+  border-radius:11px;
+  background:#faf9ff;
+}
+
+.officer-edit-form .btn {
+  justify-self:start;
+}
+
+.officer-management td form:not(.officer-edit-form) {
+  margin:0;
+}
