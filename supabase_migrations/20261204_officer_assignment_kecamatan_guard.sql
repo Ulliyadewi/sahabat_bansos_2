@@ -33,9 +33,9 @@ BEGIN
         RAISE EXCEPTION 'Petugas harus terhubung dengan akun Kepala Desa yang sudah terverifikasi.';
     END IF;
 
-    IF lower(btrim(coalesce(NEW.kecamatan, ''))) <> lower(btrim(coalesce(v_kecamatan, '')))
-       OR lower(btrim(coalesce(NEW.kabupaten_kota, ''))) <> lower(btrim(coalesce(v_kabupaten, '')))
-       OR lower(btrim(coalesce(NEW.provinsi, ''))) <> lower(btrim(coalesce(v_provinsi, ''))) THEN
+    IF regexp_replace(regexp_replace(lower(btrim(coalesce(NEW.kecamatan, ''))), '^(provinsi|kabupaten|kab[.]?|kota|administrasi|kecamatan|kec[.]?|kelurahan|kel[.]?|desa)[[:space:]]*', '', 'i'), '[^a-z0-9]', '', 'g') <> regexp_replace(regexp_replace(lower(btrim(coalesce(v_kecamatan, ''))), '^(provinsi|kabupaten|kab[.]?|kota|administrasi|kecamatan|kec[.]?|kelurahan|kel[.]?|desa)[[:space:]]*', '', 'i'), '[^a-z0-9]', '', 'g')
+       OR regexp_replace(regexp_replace(lower(btrim(coalesce(NEW.kabupaten_kota, ''))), '^(provinsi|kabupaten|kab[.]?|kota|administrasi|kecamatan|kec[.]?|kelurahan|kel[.]?|desa)[[:space:]]*', '', 'i'), '[^a-z0-9]', '', 'g') <> regexp_replace(regexp_replace(lower(btrim(coalesce(v_kabupaten, ''))), '^(provinsi|kabupaten|kab[.]?|kota|administrasi|kecamatan|kec[.]?|kelurahan|kel[.]?|desa)[[:space:]]*', '', 'i'), '[^a-z0-9]', '', 'g')
+       OR regexp_replace(regexp_replace(lower(btrim(coalesce(NEW.provinsi, ''))), '^(provinsi|kabupaten|kab[.]?|kota|administrasi|kecamatan|kec[.]?|kelurahan|kel[.]?|desa)[[:space:]]*', '', 'i'), '[^a-z0-9]', '', 'g') <> regexp_replace(regexp_replace(lower(btrim(coalesce(v_provinsi, ''))), '^(provinsi|kabupaten|kab[.]?|kota|administrasi|kecamatan|kec[.]?|kelurahan|kel[.]?|desa)[[:space:]]*', '', 'i'), '[^a-z0-9]', '', 'g') THEN
         RAISE EXCEPTION 'Penugasan ditolak: petugas hanya dapat menerima permohonan dari kecamatan, kabupaten/kota, dan provinsi wilayah tugasnya.';
     END IF;
 
