@@ -12,6 +12,41 @@ header('X-Content-Type-Options: nosniff');
 $level = strtolower(trim((string)($_GET['level'] ?? '')));
 $code = trim((string)($_GET['code'] ?? ''));
 
+// Kode pos diperoleh dari kode desa/kelurahan yang dipilih.
+// API publik ini memakai kode wilayah Kemendagri yang sama dengan format Wilayah.id.
+if ($level === 'postal_code') {
+    if (!preg_match('/^[0-9]{2}\\.[0-9]{2}\\.[0-9]{2}\\.[0-9]{4}$/', $code)) {
+        http_response_code(400);
+        echo json_encode(['error' => 'Kode desa/kelurahan tidak valid.', 'data' => null]);
+        exit;
+    }
+
+    $url = 'https://api-wilayah-indo.pages.dev/api/detail?kode=' . rawurlencode($code);
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_CONNECTTIMEOUT => 8,
+        CURLOPT_TIMEOUT => 15,
+        CURLOPT_HTTPHEADER => ['Accept: application/json'],
+        CURLOPT_USERAGENT => 'SahabatBansos/1.0'
+    ]);
+    $body = curl_exec($ch);
+    $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    $detail = is_string($body) ? json_decode($body, true) : null;
+    $postalCode = is_array($detail) ? preg_replace('/\\D+/', '', (string)($detail['kodepos'] ?? '')) : '';
+
+    if ($http < 200 || $http >= 300 || strlen($postalCode) !== 5) {
+        http_response_code(404);
+        echo json_encode(['error' => 'Kode pos untuk desa/kelurahan ini belum tersedia.', 'data' => null]);
+        exit;
+    }
+
+    echo json_encode(['data' => ['kode_pos' => $postalCode]], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
 $allowedLevels = ['provinces', 'regencies', 'districts', 'villages'];
 if (!in_array($level, $allowedLevels, true)) {
     http_response_code(400);
