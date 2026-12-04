@@ -54,11 +54,14 @@ function fetch_dashboard_rows(PDO $pdo, array $user): array {
             FROM permohonan p
             JOIN users u ON u.id_user=p.id_user
             JOIN users pet ON pet.id_user=p.id_petugas AND pet.role='petugas'
+            LEFT JOIN users kepala ON kepala.id_user=pet.id_kepala_desa
+                 AND kepala.role='masyarakat'
+                 AND kepala.jenis_akun='kepala_desa'
             WHERE p.status IN ('menunggu_petugas','sedang_disurvei','menunggu_analisis','perlu_perbaikan')
               AND p.id_petugas=?
-              AND lower(btrim(p.kecamatan))=lower(btrim(pet.kecamatan_desa))
-              AND lower(btrim(p.kabupaten_kota))=lower(btrim(pet.kabupaten_desa))
-              AND lower(btrim(p.provinsi))=lower(btrim(pet.provinsi_desa))
+              AND lower(btrim(p.kecamatan))=lower(btrim(COALESCE(NULLIF(pet.kecamatan_desa,''), kepala.kecamatan_desa)))
+              AND lower(btrim(p.kabupaten_kota))=lower(btrim(COALESCE(NULLIF(pet.kabupaten_desa,''), kepala.kabupaten_desa)))
+              AND lower(btrim(p.provinsi))=lower(btrim(COALESCE(NULLIF(pet.provinsi_desa,''), kepala.provinsi_desa)))
             ORDER BY CASE p.status WHEN 'perlu_perbaikan' THEN 1 WHEN 'menunggu_petugas' THEN 2 WHEN 'sedang_disurvei' THEN 3 WHEN 'menunggu_analisis' THEN 4 ELSE 5 END, p.tanggal_pengajuan ASC");
         $q->execute([$user['id_user']]);
         return $q->fetchAll();
