@@ -42,7 +42,7 @@ function fetchWilayahJson(string $url): ?array {
 
 function normalizeWilayahName(string $name): string {
     $name = mb_strtolower(trim($name));
-    $name = preg_replace('/^(kabupaten|kab\\.?|kota|administrasi)\\s*/u', '', $name) ?? $name;
+    $name = preg_replace('/^(provinsi|kabupaten|kab\\.?|kota|administrasi|kecamatan|kec\\.?|kelurahan|kel\\.?|desa)\\s*/u', '', $name) ?? $name;
     return preg_replace('/[^a-z0-9]/u', '', $name) ?? '';
 }
 
