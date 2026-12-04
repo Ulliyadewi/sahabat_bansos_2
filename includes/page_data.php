@@ -1,5 +1,6 @@
 
 <?php
+require_once __DIR__ . '/actions/revision.php';
 /**
  * page_data.php — memuat data sesuai halaman aktif agar perpindahan menu
  * tidak menjalankan query yang tidak diperlukan.
