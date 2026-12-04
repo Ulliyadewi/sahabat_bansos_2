@@ -73,7 +73,7 @@ $isVillage = ($user['jenis_akun'] ?? 'warga') === 'kepala_desa';
 
 
         </div>
-        <label>Kode pos <span class="application-hint-inline">5 angka</span><input name="kode_pos" maxlength="5" pattern="[0-9]{5}" inputmode="numeric" required placeholder="Contoh: 59567"></label>
+        <label>Kode pos <span class="application-hint-inline">otomatis dari desa/kelurahan</span><input id="application-postal-code" name="kode_pos" maxlength="5" pattern="[0-9]{5}" inputmode="numeric" readonly required placeholder="Pilih desa/kelurahan terlebih dahulu"><small id="postal-code-status" class="application-postal-status" role="status" aria-live="polite">Kode pos akan terisi setelah desa/kelurahan dipilih.</small></label>
       </div>
     </section>
 
@@ -272,8 +272,52 @@ $isVillage = ($user['jenis_akun'] ?? 'warga') === 'kepala_desa';
     }
   });
 
+  const postalInput = document.getElementById('application-postal-code');
+  const postalStatus = document.getElementById('postal-code-status');
+
+  async function loadPostalCode(villageCode) {
+    postalInput.value = '';
+    postalInput.placeholder = 'Memuat kode pos...';
+    postalStatus.textContent = 'Mencari kode pos berdasarkan desa/kelurahan...';
+    try {
+      const params = new URLSearchParams({ level: 'postal_code', code: villageCode });
+      const response = await fetch(proxyUrl + '?' + params.toString(), {
+        method: 'GET',
+        credentials: 'same-origin',
+        cache: 'no-store',
+        headers: { Accept: 'application/json' }
+      });
+      const payload = await response.json();
+      const value = String(payload?.data?.kode_pos || '');
+      if (!response.ok || !/^[0-9]{5}$/.test(value)) {
+        throw new Error(payload?.error || 'Kode pos belum tersedia untuk wilayah ini.');
+      }
+      postalInput.value = value;
+      postalInput.placeholder = 'Kode pos terisi otomatis';
+      postalStatus.textContent = 'Kode pos berhasil ditemukan dari data desa/kelurahan.';
+    } catch (error) {
+      console.error(error);
+      postalInput.value = '';
+      postalInput.placeholder = 'Kode pos tidak ditemukan';
+      postalStatus.textContent = 'Kode pos belum tersedia otomatis. Silakan pilih desa/kelurahan lain atau hubungi admin.';
+    }
+  }
+
+  village.addEventListener('change', function () {
+    const selectedCode = village.selectedOptions[0]?.dataset.code;
+    if (selectedCode) loadPostalCode(selectedCode);
+    else {
+      postalInput.value = '';
+      postalInput.placeholder = 'Pilih desa/kelurahan terlebih dahulu';
+      postalStatus.textContent = 'Kode pos akan terisi setelah desa/kelurahan dipilih.';
+    }
+  });
+
   district.addEventListener('change', async function () {
     resetBelow(2);
+    postalInput.value = '';
+    postalInput.placeholder = 'Pilih desa/kelurahan terlebih dahulu';
+    postalStatus.textContent = 'Kode pos akan terisi setelah desa/kelurahan dipilih.';
     const code = district.selectedOptions[0]?.dataset.code;
     if (!code) return;
     status.textContent = 'Memuat desa/kelurahan...';
