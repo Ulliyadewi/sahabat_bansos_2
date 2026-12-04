@@ -13,19 +13,29 @@ $level = strtolower(trim((string)($_GET['level'] ?? '')));
 $code = trim((string)($_GET['code'] ?? ''));
 
 function fetchWilayahJson(string $url): ?array {
-    $ch = curl_init($url);
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_FOLLOWLOCATION => true,
-        CURLOPT_CONNECTTIMEOUT => 8,
-        CURLOPT_TIMEOUT => 15,
-        CURLOPT_HTTPHEADER => ['Accept: application/json'],
-        CURLOPT_USERAGENT => 'SahabatBansos/1.0'
-    ]);
-    $body = curl_exec($ch);
-    $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
-    if (!is_string($body) || $http < 200 || $http >= 300) return null;
+    if (function_exists('curl_init')) {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_FOLLOWLOCATION => true,
+            CURLOPT_CONNECTTIMEOUT => 8,
+            CURLOPT_TIMEOUT => 15,
+            CURLOPT_HTTPHEADER => ['Accept: application/json'],
+            CURLOPT_USERAGENT => 'SahabatBansos/1.0'
+        ]);
+        $body = curl_exec($ch);
+        $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        if (!is_string($body) || $http < 200 || $http >= 300) return null;
+    } else {
+        $context = stream_context_create(['http' => [
+            'method' => 'GET',
+            'timeout' => 15,
+            'header' => "Accept: application/json\\r\\nUser-Agent: SahabatBansos/1.0\\r\\n"
+        ]]);
+        $body = @file_get_contents($url, false, $context);
+        if (!is_string($body)) return null;
+    }
     $data = json_decode($body, true);
     return is_array($data) ? $data : null;
 }
