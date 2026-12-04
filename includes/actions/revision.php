@@ -66,11 +66,10 @@ function action_assign_officer(PDO $pdo, array $u, int $appId): void {
         $q=$pdo->prepare("SELECT id_user,nama,id_kepala_desa,nama_desa,kecamatan_desa,kabupaten_desa,provinsi_desa FROM users WHERE id_user=? AND role='petugas'");
         $q->execute([$officerId]); $officer=$q->fetch();
         if (!$officer || empty($officer['id_kepala_desa'])) throw new RuntimeException('Petugas belum terhubung dengan akun Kepala Desa.');
-        $same = mb_strtolower(trim((string)$app['desa']))===mb_strtolower(trim((string)$officer['nama_desa']))
-            && mb_strtolower(trim((string)$app['kecamatan']))===mb_strtolower(trim((string)$officer['kecamatan_desa']))
-            && mb_strtolower(trim((string)$app['kabupaten_kota']))===mb_strtolower(trim((string)$officer['kabupaten_desa']))
-            && mb_strtolower(trim((string)$app['provinsi']))===mb_strtolower(trim((string)$officer['provinsi_desa']));
-        if (!$same) throw new RuntimeException('Petugas hanya dapat ditugaskan untuk permohonan dari kabupaten/kota dan provinsi wilayah tugasnya.');
+        $sameDistrict = mb_strtolower(trim((string)$app['kecamatan'])) === mb_strtolower(trim((string)$officer['kecamatan_desa']))
+            && mb_strtolower(trim((string)$app['kabupaten_kota'])) === mb_strtolower(trim((string)$officer['kabupaten_desa']))
+            && mb_strtolower(trim((string)$app['provinsi'])) === mb_strtolower(trim((string)$officer['provinsi_desa']));
+        if (!$sameDistrict) throw new RuntimeException('Penugasan ditolak: petugas hanya dapat menerima permohonan dari kecamatan yang sama dalam kabupaten/kota dan provinsi yang sama.');
         $up=$pdo->prepare("UPDATE permohonan SET id_petugas=?,id_admin_penugas=?,tanggal_penugasan=NOW(),status='menunggu_petugas' WHERE id_permohonan=?");
         $up->execute([$officerId,(int)$u['id_user'],$appId]);
         log_application_history($pdo,$appId,(int)$u['id_user'],'petugas_ditugaskan','Admin menugaskan '.$officer['nama'].' untuk survei.',null,['id_petugas'=>$officerId]);
@@ -110,4 +109,74 @@ function upload_application_files(PDO $pdo, int $applicationId, int $userId): vo
 
 function fetch_officers_for_admin(PDO $pdo): array {
     return $pdo->query("SELECT u.id_user,u.nama,u.username,u.id_kepala_desa,u.nama_desa,u.kecamatan_desa,u.kabupaten_desa, h.nama AS nama_kepala_desa FROM users u LEFT JOIN users h ON h.id_user=u.id_kepala_desa WHERE u.role='petugas' ORDER BY u.nama")->fetchAll();
+}
+
+
+/** Membuat URL sementara untuk dokumen pada bucket privat Supabase Storage. */
+function create_private_storage_signed_url(string $bucket, string $path, int $expiresIn = 900): ?string {
+    $baseUrl = rtrim((string)(getenv('SUPABASE_URL') ?: ''), '/');
+    $serviceKey = (string)(getenv('SUPABASE_SERVICE_ROLE_KEY') ?: '');
+    if ($baseUrl === '' || $serviceKey === '') return null;
+    $endpoint = $baseUrl . '/storage/v1/object/sign/' . rawurlencode($bucket) . '/' . implode('/', array_map('rawurlencode', explode('/', $path)));
+    $ch = curl_init($endpoint);
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => json_encode(['expiresIn' => max(60, min(3600, $expiresIn))]),
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_HTTPHEADER => ['Authorization: Bearer '.$serviceKey, 'apikey: '.$serviceKey, 'Content-Type: application/json'],
+        CURLOPT_TIMEOUT => 20
+    ]);
+    $response = curl_exec($ch);
+    $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    if ($response === false || $http < 200 || $http >= 300) return null;
+    $payload = json_decode((string)$response, true);
+    $signedPath = (string)($payload['signedURL'] ?? $payload['signedUrl'] ?? '');
+    if ($signedPath === '') return null;
+    if (str_starts_with($signedPath, 'http://') || str_starts_with($signedPath, 'https://')) return $signedPath;
+    return $baseUrl . '/storage/v1' . (str_starts_with($signedPath, '/') ? $signedPath : '/'.$signedPath);
+}
+
+/** CRUD petugas: perubahan akun dilakukan Admin/Pakar. */
+function action_update_officer(PDO $pdo, array $u, int $appId): void {
+    require_role(['admin_pakar']);
+    $id = (int)($_POST['id_petugas'] ?? 0);
+    $name = trim((string)($_POST['nama_petugas'] ?? ''));
+    $username = trim((string)($_POST['username_petugas'] ?? ''));
+    $headId = (int)($_POST['id_kepala_desa'] ?? 0);
+    $password = (string)($_POST['password_petugas'] ?? '');
+    if ($id < 1 || $name === '' || mb_strlen($name) > 100) throw new RuntimeException('ID dan nama petugas wajib valid.');
+    if (!preg_match('/^[A-Za-z0-9_.-]{3,50}$/', $username)) throw new RuntimeException('Username petugas harus 3–50 karakter.');
+    if ($password !== '' && strlen($password) < 8) throw new RuntimeException('Password baru minimal 8 karakter.');
+    $headQ = $pdo->prepare("SELECT id_user,nama_desa,kecamatan_desa,kabupaten_desa,provinsi_desa FROM users WHERE id_user=? AND role='masyarakat' AND jenis_akun='kepala_desa' AND status_verifikasi='terverifikasi'");
+    $headQ->execute([$headId]); $head = $headQ->fetch();
+    if (!$head) throw new RuntimeException('Pilih Kepala Desa yang sudah terverifikasi.');
+    $check = $pdo->prepare("SELECT 1 FROM users WHERE username=? AND id_user<>? LIMIT 1");
+    $check->execute([$username,$id]);
+    if ($check->fetchColumn()) throw new RuntimeException('Username sudah digunakan akun lain.');
+    $sql = "UPDATE users SET nama=?,username=?,id_kepala_desa=?,nama_desa=?,kecamatan_desa=?,kabupaten_desa=?,provinsi_desa=?".($password !== '' ? ",password_hash=?" : "")." WHERE id_user=? AND role='petugas'";
+    $params = [$name,$username,$headId,$head['nama_desa'],$head['kecamatan_desa'],$head['kabupaten_desa'],$head['provinsi_desa']];
+    if ($password !== '') $params[] = password_hash($password,PASSWORD_DEFAULT);
+    $params[] = $id;
+    $q = $pdo->prepare($sql); $q->execute($params);
+    if ($q->rowCount() < 1) {
+        $exists=$pdo->prepare("SELECT 1 FROM users WHERE id_user=? AND role='petugas'");$exists->execute([$id]);
+        if (!$exists->fetchColumn()) throw new RuntimeException('Akun petugas tidak ditemukan.');
+    }
+    flash('Data petugas berhasil diperbarui.');
+    redirect_to('dashboard');
+}
+
+function action_delete_officer(PDO $pdo, array $u, int $appId): void {
+    require_role(['admin_pakar']);
+    $id = (int)($_POST['id_petugas'] ?? 0);
+    if ($id < 1) throw new RuntimeException('ID petugas tidak valid.');
+    $check = $pdo->prepare("SELECT COUNT(*) FROM permohonan WHERE id_petugas=? AND status NOT IN ('hasil_tersedia','ditolak')");
+    $check->execute([$id]);
+    if ((int)$check->fetchColumn() > 0) throw new RuntimeException('Petugas masih memiliki permohonan aktif. Alihkan atau selesaikan tugas sebelum menghapus akun.');
+    $q = $pdo->prepare("DELETE FROM users WHERE id_user=? AND role='petugas'");
+    $q->execute([$id]);
+    if ($q->rowCount() !== 1) throw new RuntimeException('Akun petugas tidak ditemukan.');
+    flash('Akun petugas berhasil dihapus.');
+    redirect_to('dashboard');
 }
