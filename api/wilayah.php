@@ -110,22 +110,11 @@ if ($level === 'postal_code') {
     }
 
     $url = 'https://api-wilayah-indo.pages.dev/api/detail?kode=' . rawurlencode($code);
-    $ch = curl_init($url);
-    curl_setopt_array($ch, [
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_FOLLOWLOCATION => true,
-        CURLOPT_CONNECTTIMEOUT => 8,
-        CURLOPT_TIMEOUT => 15,
-        CURLOPT_HTTPHEADER => ['Accept: application/json'],
-        CURLOPT_USERAGENT => 'SahabatBansos/1.0'
-    ]);
-    $body = curl_exec($ch);
-    $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
-    $detail = is_string($body) ? json_decode($body, true) : null;
+    $detail = fetchWilayahJson($url);
     $postalCode = is_array($detail) ? preg_replace('/\\D+/', '', (string)($detail['kodepos'] ?? '')) : '';
+    $httpOk = is_array($detail);
 
-    if ($http < 200 || $http >= 300 || strlen($postalCode) !== 5) {
+    if (!$httpOk || strlen($postalCode) !== 5) {
         http_response_code(404);
         echo json_encode(['error' => 'Kode pos untuk desa/kelurahan ini belum tersedia.', 'data' => null]);
         exit;
