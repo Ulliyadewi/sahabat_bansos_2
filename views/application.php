@@ -277,6 +277,7 @@ $isVillage = ($user['jenis_akun'] ?? 'warga') === 'kepala_desa';
 
   async function loadPostalCode(villageCode) {
     postalInput.value = '';
+    postalInput.readOnly = true;
     postalInput.placeholder = 'Memuat kode pos...';
     postalStatus.textContent = 'Mencari kode pos berdasarkan desa/kelurahan...';
     try {
@@ -298,8 +299,9 @@ $isVillage = ($user['jenis_akun'] ?? 'warga') === 'kepala_desa';
     } catch (error) {
       console.error(error);
       postalInput.value = '';
-      postalInput.placeholder = 'Kode pos tidak ditemukan';
-      postalStatus.textContent = 'Kode pos belum tersedia otomatis. Silakan pilih desa/kelurahan lain atau hubungi admin.';
+      postalInput.readOnly = false;
+      postalInput.placeholder = 'Isi manual 5 angka';
+      postalStatus.textContent = 'Kode pos otomatis belum tersedia. Kamu dapat mengisi kode pos secara manual.';
     }
   }
 
@@ -308,6 +310,7 @@ $isVillage = ($user['jenis_akun'] ?? 'warga') === 'kepala_desa';
     if (selectedCode) loadPostalCode(selectedCode);
     else {
       postalInput.value = '';
+      postalInput.readOnly = true;
       postalInput.placeholder = 'Pilih desa/kelurahan terlebih dahulu';
       postalStatus.textContent = 'Kode pos akan terisi setelah desa/kelurahan dipilih.';
     }
@@ -359,7 +362,9 @@ $isVillage = ($user['jenis_akun'] ?? 'warga') === 'kepala_desa';
     .catch(function (error) {
       console.error(error);
       postalInput.value = '';
-      postalStatus.textContent = 'Kode pos belum ditemukan otomatis. Periksa kembali alamat desa pada akun Kepala Desa.';
+      postalInput.readOnly = false;
+      postalInput.placeholder = 'Isi manual 5 angka';
+      postalStatus.textContent = 'Kode pos otomatis belum tersedia. Kamu dapat mengisi kode pos secara manual.';
     });
 })();
 </script>
