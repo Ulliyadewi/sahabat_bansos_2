@@ -63,9 +63,18 @@ function action_assign_officer(PDO $pdo, array $u, int $appId): void {
         $q=$pdo->prepare("SELECT * FROM permohonan WHERE id_permohonan=? AND status IN ('menunggu_petugas','perlu_perbaikan') FOR UPDATE");
         $q->execute([$appId]); $app=$q->fetch();
         if (!$app) throw new RuntimeException('Permohonan tidak tersedia untuk penugasan.');
-        $q=$pdo->prepare("SELECT id_user,nama,id_kepala_desa,nama_desa,kecamatan_desa,kabupaten_desa,provinsi_desa FROM users WHERE id_user=? AND role='petugas'");
+        // Wilayah petugas diambil dari akun Kepala Desa yang masih terverifikasi,
+        // bukan hanya salinan wilayah pada akun petugas.
+        $q=$pdo->prepare("SELECT u.id_user,u.nama,u.id_kepala_desa,
+                                 h.nama_desa,h.kecamatan_desa,h.kabupaten_desa,h.provinsi_desa
+                          FROM users u
+                          JOIN users h ON h.id_user=u.id_kepala_desa
+                               AND h.role='masyarakat'
+                               AND h.jenis_akun='kepala_desa'
+                               AND h.status_verifikasi='terverifikasi'
+                          WHERE u.id_user=? AND u.role='petugas'");
         $q->execute([$officerId]); $officer=$q->fetch();
-        if (!$officer || empty($officer['id_kepala_desa'])) throw new RuntimeException('Petugas belum terhubung dengan akun Kepala Desa.');
+        if (!$officer) throw new RuntimeException('Petugas tidak terhubung dengan akun Kepala Desa terverifikasi.');
         $sameDistrict = mb_strtolower(trim((string)$app['kecamatan'])) === mb_strtolower(trim((string)$officer['kecamatan_desa']))
             && mb_strtolower(trim((string)$app['kabupaten_kota'])) === mb_strtolower(trim((string)$officer['kabupaten_desa']))
             && mb_strtolower(trim((string)$app['provinsi'])) === mb_strtolower(trim((string)$officer['provinsi_desa']));
