@@ -324,6 +324,7 @@ $cssFiles = ['base', 'buttons', 'forms', 'login', 'landing', 'layout', 'dashboar
         <a class="nav-link <?= $page === 'survey' ? 'active' : '' ?>" href="index.php?page=dashboard#survei"><span>⌕</span> Tugas Survei</a>
       <?php endif; ?>
       <?php if ($user['role'] === 'admin_pakar'): ?>
+        <a class="nav-link" href="index.php?page=dashboard#petugas"><span>♙</span> Manajemen Petugas</a>
         <a class="nav-link <?= $page === 'village_history' ? 'active' : '' ?>" href="index.php?page=village_history"><span>▤</span> Riwayat Akun Kepala Desa</a>
         <a class="nav-link <?= $page === 'rules' ? 'active' : '' ?>" href="index.php?page=rules"><span>⌘</span> Basis Aturan Pakar</a>
       <?php endif; ?>
@@ -485,7 +486,7 @@ $bannerText = [
                 <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
                 <input type="hidden" name="action" value="take_survey">
                 <input type="hidden" name="id_permohonan" value="<?= h($r['id_permohonan']) ?>">
-                <button class="btn tiny primary" type="submit"><?= empty($r['id_petugas']) ? 'Ambil tugas' : 'Perbaiki survei' ?></button>
+                <button class="btn tiny primary" type="submit"><?= empty($r['id_petugas']) ? 'Mulai survei' : 'Perbaiki survei' ?></button>
               </form>
             <?php elseif ((int)$r['id_petugas'] === (int)$user['id_user'] && $r['status'] === 'sedang_disurvei'): ?>
               <a class="btn tiny primary" href="index.php?page=survey&id=<?= h($r['id_permohonan']) ?>">Isi survei</a>
@@ -542,13 +543,13 @@ $bannerText = [
   <section class="content-card" id="survei">
     <div class="section-heading"><div>
       <p class="eyebrow">DAFTAR KERJA</p><h2>Permohonan dan tugas survei</h2>
-      <p>Ambil permohonan yang belum memiliki petugas, atau lanjutkan survei yang sudah menjadi tugasmu.</p>
+      <p>Lihat tugas yang sudah ditetapkan Admin untuk kecamatan tempat kamu bertugas, lalu mulai atau lanjutkan survei.</p>
     </div></div>
     <div class="filter-bar">
       <label>Filter tugas
         <select id="survey-status-filter">
           <option value="">Semua tugas aktif</option>
-          <option value="menunggu_petugas">Belum diambil</option>
+          <option value="menunggu_petugas">Menunggu dimulai</option>
           <option value="sedang_disurvei">Sedang disurvei</option>
           <option value="menunggu_analisis">Menunggu Admin</option>
           <option value="perlu_perbaikan">Perlu perbaikan</option>
@@ -690,7 +691,7 @@ $bannerText = [
     <?php endif; ?>
   </section>
 
-  <section class="content-card officer-management">
+  <section class="content-card officer-management" id="petugas">
     <div class="section-heading"><div><p class="eyebrow">MANAJEMEN PETUGAS</p><h2>Kelola akun petugas</h2><p>Admin dapat menambah, memperbarui, dan menghapus akun petugas. Wilayah tugas mengikuti kecamatan Kepala Desa yang dipilih.</p></div></div>
     <form method="post" class="officer-create-form">
       <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
@@ -1363,6 +1364,27 @@ $documents = fetch_application_documents($pdo, (int)$application['id_permohonan'
     <div class="result-reason"><strong>Alasan penolakan</strong><p><?= nl2br(h($application['alasan_penolakan'])) ?></p></div>
   <?php endif; ?>
 </section>
+<?php if ($user['role'] === 'admin_pakar'): ?>
+  <section class="content-card">
+    <div class="section-heading"><div><p class="eyebrow">DOKUMEN PERSYARATAN</p><h2>Bukti berkas pengajuan</h2><p>Dokumen yang diunggah pemohon mandiri atau Kepala Desa saat mengirim permohonan.</p></div></div>
+    <?php if (!$uploadedApplicationDocuments): ?>
+      <p class="muted-text">Belum ada bukti berkas yang tersimpan untuk permohonan ini.</p>
+    <?php else: ?>
+      <div class="table-wrap"><table><thead><tr><th>Nama berkas</th><th>Diunggah oleh</th><th>Format</th><th>Ukuran</th><th>Tanggal unggah</th><th>Aksi</th></tr></thead><tbody>
+      <?php foreach ($uploadedApplicationDocuments as $uploadedDocument): ?>
+        <tr>
+          <td><strong><?= h($uploadedDocument['nama_asli']) ?></strong></td>
+          <td><?= h($uploadedDocument['nama_pengunggah'] ?? 'Pemohon / Kepala Desa') ?></td>
+          <td><?= h(strtoupper(pathinfo((string)$uploadedDocument['nama_asli'], PATHINFO_EXTENSION))) ?></td>
+          <td><?= h(number_format(((int)$uploadedDocument['ukuran_bytes']) / 1024, 1, ',', '.')) ?> KB</td>
+          <td><?= h(date('d-m-Y H:i', strtotime($uploadedDocument['tanggal_upload']))) ?></td>
+          <td><?php if (!empty($uploadedDocument['signed_url'])): ?><a class="btn tiny secondary" href="<?= h($uploadedDocument['signed_url']) ?>" target="_blank" rel="noopener noreferrer">Lihat berkas</a><?php else: ?><span class="muted-text">Berkas tidak dapat dibuka</span><?php endif; ?></td>
+        </tr>
+      <?php endforeach; ?>
+      </tbody></table></div>
+    <?php endif; ?>
+  </section>
+<?php endif; ?>
 <?php if ($user['role'] === 'admin_pakar' && $application['status'] === 'menunggu_persetujuan'): ?>
   <section class="content-card">
     <div class="section-heading"><div><p class="eyebrow">KEPUTUSAN ADMIN/PAKAR</p><h3>Tentukan keputusan permohonan</h3><p>Periksa seluruh identitas, alamat, dan alasan pengajuan sebelum meneruskan permohonan ke survei.</p></div></div>
