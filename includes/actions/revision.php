@@ -112,31 +112,6 @@ function fetch_officers_for_admin(PDO $pdo): array {
 }
 
 
-/** Membuat URL sementara untuk dokumen pada bucket privat Supabase Storage. */
-function create_private_storage_signed_url(string $bucket, string $path, int $expiresIn = 900): ?string {
-    $baseUrl = rtrim((string)(getenv('SUPABASE_URL') ?: ''), '/');
-    $serviceKey = (string)(getenv('SUPABASE_SERVICE_ROLE_KEY') ?: '');
-    if ($baseUrl === '' || $serviceKey === '') return null;
-    $endpoint = $baseUrl . '/storage/v1/object/sign/' . rawurlencode($bucket) . '/' . implode('/', array_map('rawurlencode', explode('/', $path)));
-    $ch = curl_init($endpoint);
-    curl_setopt_array($ch, [
-        CURLOPT_POST => true,
-        CURLOPT_POSTFIELDS => json_encode(['expiresIn' => max(60, min(3600, $expiresIn))]),
-        CURLOPT_RETURNTRANSFER => true,
-        CURLOPT_HTTPHEADER => ['Authorization: Bearer '.$serviceKey, 'apikey: '.$serviceKey, 'Content-Type: application/json'],
-        CURLOPT_TIMEOUT => 20
-    ]);
-    $response = curl_exec($ch);
-    $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-    curl_close($ch);
-    if ($response === false || $http < 200 || $http >= 300) return null;
-    $payload = json_decode((string)$response, true);
-    $signedPath = (string)($payload['signedURL'] ?? $payload['signedUrl'] ?? '');
-    if ($signedPath === '') return null;
-    if (str_starts_with($signedPath, 'http://') || str_starts_with($signedPath, 'https://')) return $signedPath;
-    return $baseUrl . '/storage/v1' . (str_starts_with($signedPath, '/') ? $signedPath : '/'.$signedPath);
-}
-
 /** CRUD petugas: perubahan akun dilakukan Admin/Pakar. */
 function action_update_officer(PDO $pdo, array $u, int $appId): void {
     require_role(['admin_pakar']);
