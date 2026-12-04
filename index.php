@@ -11,6 +11,7 @@ require __DIR__ . '/config.php';
 $databaseConnectedAt = microtime(true);
 require __DIR__ . '/includes/helpers.php';
 require __DIR__ . '/includes/repository.php';
+require_once __DIR__ . '/includes/actions/revision.php'; // fungsi URL privat dokumen untuk tampilan Admin
 require __DIR__ . '/includes/constants.php';
 require_once __DIR__ . '/includes/inference.php';
 require_once __DIR__ . '/includes/survey_facts.php';
