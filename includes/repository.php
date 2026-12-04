@@ -66,7 +66,11 @@ function fetch_dashboard_rows(PDO $pdo, array $user): array {
 }
 
 function fetch_officers(PDO $pdo): array {
-    return $pdo->query("SELECT u.id_user,u.nama,u.username,u.id_kepala_desa,u.nama_desa,u.kecamatan_desa,u.kabupaten_desa,u.provinsi_desa,h.nama AS nama_kepala_desa FROM users u LEFT JOIN users h ON h.id_user=u.id_kepala_desa WHERE u.role='petugas' ORDER BY u.nama")->fetchAll();
+    return $pdo->query("SELECT u.id_user,u.nama,u.username,u.id_kepala_desa,u.nama_desa,u.kecamatan_desa,u.kabupaten_desa,u.provinsi_desa,h.nama AS nama_kepala_desa FROM users u LEFT JOIN users h ON h.id_user=u.id_kepala_desa WHERE u.role='petugas' ORDER BY u.kecamatan_desa,u.nama")->fetchAll();
+}
+
+function fetch_village_registration_documents(PDO $pdo): array {
+    return $pdo->query("SELECT d.id_dokumen_registrasi,d.id_user,d.nama_asli,d.storage_bucket,d.storage_path,d.mime_type,d.ukuran_bytes,d.tanggal_upload,u.nama AS nama_kepala_desa FROM dokumen_registrasi_kepala_desa d JOIN users u ON u.id_user=d.id_user ORDER BY d.id_user,d.tanggal_upload DESC")->fetchAll();
 }
 function fetch_verified_villages(PDO $pdo): array {
     return $pdo->query("SELECT id_user,nama,nama_desa,kecamatan_desa,kabupaten_desa,provinsi_desa FROM users WHERE role='masyarakat' AND jenis_akun='kepala_desa' AND status_verifikasi='terverifikasi' ORDER BY nama_desa")->fetchAll();
