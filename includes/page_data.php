@@ -134,6 +134,18 @@ if ($user && in_array($page, ['survey', 'review', 'documents', 'detail'], true))
                 $pdo,
                 $id
             );
+
+            // Bukti berkas pengajuan hanya dibuka Admin/Pakar melalui URL sementara.
+            if ($user['role'] === 'admin_pakar') {
+                foreach ($uploadedApplicationDocuments as &$uploadedDocument) {
+                    $uploadedDocument['signed_url'] = create_private_storage_signed_url(
+                        (string)$uploadedDocument['storage_bucket'],
+                        (string)$uploadedDocument['storage_path'],
+                        900
+                    );
+                }
+                unset($uploadedDocument);
+            }
         }
 
         if ($page === 'survey') {
