@@ -12,6 +12,84 @@ header('X-Content-Type-Options: nosniff');
 $level = strtolower(trim((string)($_GET['level'] ?? '')));
 $code = trim((string)($_GET['code'] ?? ''));
 
+function fetchWilayahJson(string $url): ?array {
+    $ch = curl_init($url);
+    curl_setopt_array($ch, [
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_FOLLOWLOCATION => true,
+        CURLOPT_CONNECTTIMEOUT => 8,
+        CURLOPT_TIMEOUT => 15,
+        CURLOPT_HTTPHEADER => ['Accept: application/json'],
+        CURLOPT_USERAGENT => 'SahabatBansos/1.0'
+    ]);
+    $body = curl_exec($ch);
+    $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    curl_close($ch);
+    if (!is_string($body) || $http < 200 || $http >= 300) return null;
+    $data = json_decode($body, true);
+    return is_array($data) ? $data : null;
+}
+
+function normalizeWilayahName(string $name): string {
+    $name = mb_strtolower(trim($name));
+    $name = preg_replace('/^(kabupaten|kab\\.?|kota|administrasi)\\s*/u', '', $name) ?? $name;
+    return preg_replace('/[^a-z0-9]/u', '', $name) ?? '';
+}
+
+// Kepala Desa memiliki alamat tetap dari profil (tanpa kode wilayah di form).
+// Cari kode pos dengan mencocokkan hierarki nama wilayah secara berurutan.
+if ($level === 'postal_code_by_name') {
+    $provinceName = trim((string)($_GET['province'] ?? ''));
+    $regencyName = trim((string)($_GET['regency'] ?? ''));
+    $districtName = trim((string)($_GET['district'] ?? ''));
+    $villageName = trim((string)($_GET['village'] ?? ''));
+    if ($provinceName === '' || $regencyName === '' || $districtName === '' || $villageName === '') {
+        http_response_code(400);
+        echo json_encode(['error' => 'Alamat wilayah belum lengkap.', 'data' => null]);
+        exit;
+    }
+
+    $base = 'https://api-wilayah-indo.pages.dev/api';
+    $provinces = fetchWilayahJson($base . '/provinsi');
+    $provinceRow = null;
+    foreach (is_array($provinces) ? $provinces : [] as $row) {
+        if (normalizeWilayahName((string)($row['nama'] ?? '')) === normalizeWilayahName($provinceName)) { $provinceRow = $row; break; }
+    }
+
+    $regencyRow = null;
+    if ($provinceRow) {
+        $regencies = fetchWilayahJson($base . '/kabupaten?provinsi=' . rawurlencode((string)$provinceRow['kode']));
+        foreach (is_array($regencies) ? $regencies : [] as $row) {
+            if (normalizeWilayahName((string)($row['nama'] ?? '')) === normalizeWilayahName($regencyName)) { $regencyRow = $row; break; }
+        }
+    }
+
+    $districtRow = null;
+    if ($regencyRow) {
+        $districts = fetchWilayahJson($base . '/kecamatan?kabupaten=' . rawurlencode((string)$regencyRow['kode']));
+        foreach (is_array($districts) ? $districts : [] as $row) {
+            if (normalizeWilayahName((string)($row['nama'] ?? '')) === normalizeWilayahName($districtName)) { $districtRow = $row; break; }
+        }
+    }
+
+    $villageRow = null;
+    if ($districtRow) {
+        $villages = fetchWilayahJson($base . '/desa?kecamatan=' . rawurlencode((string)$districtRow['kode']));
+        foreach (is_array($villages) ? $villages : [] as $row) {
+            if (normalizeWilayahName((string)($row['nama'] ?? '')) === normalizeWilayahName($villageName)) { $villageRow = $row; break; }
+        }
+    }
+
+    $postalCode = preg_replace('/\\D+/', '', (string)($villageRow['kodepos'] ?? ''));
+    if (strlen($postalCode) !== 5) {
+        http_response_code(404);
+        echo json_encode(['error' => 'Kode pos untuk alamat profil Kepala Desa belum ditemukan.', 'data' => null]);
+        exit;
+    }
+    echo json_encode(['data' => ['kode_pos' => $postalCode]], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    exit;
+}
+
 // Kode pos diperoleh dari kode desa/kelurahan yang dipilih.
 // API publik ini memakai kode wilayah Kemendagri yang sama dengan format Wilayah.id.
 if ($level === 'postal_code') {
