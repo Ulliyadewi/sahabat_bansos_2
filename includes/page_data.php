@@ -53,6 +53,7 @@ $allowedPages = [
     'documents',
     'history',
     'village_history',
+    'officers',
     'detail'
 ];
 
@@ -77,6 +78,10 @@ if ($user && $page === 'application' && $user['role'] !== 'masyarakat') {
 }
 
 if ($user && $page === 'village_history' && $user['role'] !== 'admin_pakar') {
+    $page = 'dashboard';
+}
+
+if ($user && $page === 'officers' && $user['role'] !== 'admin_pakar') {
     $page = 'dashboard';
 }
 
@@ -183,6 +188,12 @@ if ($user && $page === 'history') {
 // Riwayat akun desa hanya diperlukan pada menu khusus Admin/Pakar.
 if ($user && $user['role'] === 'admin_pakar' && $page === 'village_history') {
     $villageAccountHistory = fetch_village_account_history($pdo);
+}
+
+// Data CRUD petugas hanya dimuat pada halaman khusus Manajemen Petugas.
+if ($user && $user['role'] === 'admin_pakar' && $page === 'officers') {
+    $officers = fetch_officers($pdo);
+    $verifiedVillages = fetch_verified_villages($pdo);
 }
 
 // Daftar akun menunggu verifikasi hanya diperlukan pada dashboard Admin/Pakar.
