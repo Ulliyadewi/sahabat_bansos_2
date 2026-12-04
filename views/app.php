@@ -500,9 +500,9 @@ $bannerText = [
             <?php if (in_array($r['status'], ['menunggu_petugas','perlu_perbaikan'], true)): ?>
               <?php
                 $districtOfficers = array_values(array_filter($officers, static function ($officer) use ($r) {
-                    return mb_strtolower(trim((string)$officer['kecamatan_desa'])) === mb_strtolower(trim((string)$r['kecamatan']))
-                        && mb_strtolower(trim((string)$officer['kabupaten_desa'])) === mb_strtolower(trim((string)$r['kabupaten_kota']))
-                        && mb_strtolower(trim((string)$officer['provinsi_desa'])) === mb_strtolower(trim((string)$r['provinsi']));
+                    return normalize_region_name($officer['kecamatan_desa']) === normalize_region_name($r['kecamatan'])
+                        && normalize_region_name($officer['kabupaten_desa']) === normalize_region_name($r['kabupaten_kota'])
+                        && normalize_region_name($officer['provinsi_desa']) === normalize_region_name($r['provinsi']);
                 }));
               ?>
               <?php if ($districtOfficers): ?>
