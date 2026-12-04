@@ -59,9 +59,9 @@ function fetch_dashboard_rows(PDO $pdo, array $user): array {
                  AND kepala.jenis_akun='kepala_desa'
             WHERE p.status IN ('menunggu_petugas','sedang_disurvei','menunggu_analisis','perlu_perbaikan')
               AND p.id_petugas=?
-              AND lower(btrim(p.kecamatan))=lower(btrim(COALESCE(NULLIF(pet.kecamatan_desa,''), kepala.kecamatan_desa)))
-              AND lower(btrim(p.kabupaten_kota))=lower(btrim(COALESCE(NULLIF(pet.kabupaten_desa,''), kepala.kabupaten_desa)))
-              AND lower(btrim(p.provinsi))=lower(btrim(COALESCE(NULLIF(pet.provinsi_desa,''), kepala.provinsi_desa)))
+              AND regexp_replace(regexp_replace(lower(btrim(p.kecamatan)), '^(provinsi|kabupaten|kab[.]?|kota|administrasi|kecamatan|kec[.]?|kelurahan|kel[.]?|desa)[[:space:]]*', '', 'i'), '[^a-z0-9]', '', 'g')=regexp_replace(regexp_replace(lower(btrim(COALESCE(NULLIF(pet.kecamatan_desa,''), kepala.kecamatan_desa))), '^(provinsi|kabupaten|kab[.]?|kota|administrasi|kecamatan|kec[.]?|kelurahan|kel[.]?|desa)[[:space:]]*', '', 'i'), '[^a-z0-9]', '', 'g')
+              AND regexp_replace(regexp_replace(lower(btrim(p.kabupaten_kota)), '^(provinsi|kabupaten|kab[.]?|kota|administrasi|kecamatan|kec[.]?|kelurahan|kel[.]?|desa)[[:space:]]*', '', 'i'), '[^a-z0-9]', '', 'g')=regexp_replace(regexp_replace(lower(btrim(COALESCE(NULLIF(pet.kabupaten_desa,''), kepala.kabupaten_desa))), '^(provinsi|kabupaten|kab[.]?|kota|administrasi|kecamatan|kec[.]?|kelurahan|kel[.]?|desa)[[:space:]]*', '', 'i'), '[^a-z0-9]', '', 'g')
+              AND regexp_replace(regexp_replace(lower(btrim(p.provinsi)), '^(provinsi|kabupaten|kab[.]?|kota|administrasi|kecamatan|kec[.]?|kelurahan|kel[.]?|desa)[[:space:]]*', '', 'i'), '[^a-z0-9]', '', 'g')=regexp_replace(regexp_replace(lower(btrim(COALESCE(NULLIF(pet.provinsi_desa,''), kepala.provinsi_desa))), '^(provinsi|kabupaten|kab[.]?|kota|administrasi|kecamatan|kec[.]?|kelurahan|kel[.]?|desa)[[:space:]]*', '', 'i'), '[^a-z0-9]', '', 'g')
             ORDER BY CASE p.status WHEN 'perlu_perbaikan' THEN 1 WHEN 'menunggu_petugas' THEN 2 WHEN 'sedang_disurvei' THEN 3 WHEN 'menunggu_analisis' THEN 4 ELSE 5 END, p.tanggal_pengajuan ASC");
         $q->execute([$user['id_user']]);
         return $q->fetchAll();
