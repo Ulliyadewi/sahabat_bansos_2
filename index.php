@@ -62,9 +62,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     $loginError = handle_post_request($pdo);
 }
 
-// 9. Siapkan data halaman.
+// 9. Muat ulang data hanya setelah POST.
+// Pada request GET, page_data.php sudah dijalankan sekali di atas.
+// Menjalankannya lagi pada setiap GET menggandakan query database.
 $pageDataStartedAt = microtime(true);
-require __DIR__ . '/includes/page_data.php';
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    require __DIR__ . '/includes/page_data.php';
+}
 $pageDataFinishedAt = microtime(true);
 
 // 10. Tampilkan halaman.
