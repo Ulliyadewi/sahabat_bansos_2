@@ -5,12 +5,20 @@
  * fungsi survei/skor → mesin inference → page data → actions → view.
  */
 
+// Buffer output sejak awal agar whitespace dari file PHP yang di-include
+// tidak mengirim response sebelum redirect, cookie, dan session selesai.
+if (ob_get_level() === 0) {
+    ob_start();
+}
+
 $requestStartedAt = microtime(true);
 
 // Seluruh waktu aplikasi ditampilkan dan dicatat menggunakan WIB.
 date_default_timezone_set('Asia/Jakarta');
 
-session_start();
+if (session_status() !== PHP_SESSION_ACTIVE) {
+    session_start();
+}
 
 // 1. Koneksi database.
 $databaseStartedAt = microtime(true);
