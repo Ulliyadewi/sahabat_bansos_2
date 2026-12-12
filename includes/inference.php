@@ -1,4 +1,3 @@
-
 <?php
 /**
  * includes/inference.php
