@@ -1,4 +1,3 @@
-
 <?php
 /**
  * actions/survey.php
