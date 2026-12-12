@@ -124,12 +124,161 @@ function action_verify_village_account(PDO $pdo, array $u, int $appId): void {
     redirect_to('dashboard');
 }
 
+/**
+ * Memilih petugas secara otomatis berdasarkan wilayah dan beban tugas.
+ *
+ * Kriteria:
+ * 1. Petugas harus terhubung dengan akun Kepala Desa terverifikasi.
+ * 2. Kecamatan, kabupaten/kota, dan provinsi harus sama dengan pemohon.
+ * 3. Petugas dengan tugas aktif paling sedikit diprioritaskan.
+ * 4. Jika beban sama, petugas yang paling lama tidak menerima tugas dipilih.
+ *
+ * Fungsi dipanggil di dalam transaksi action_approve_application().
+ */
+function auto_assign_officer_for_application(PDO $pdo, array $application, int $adminId): array {
+    // Kunci global transaksi agar dua persetujuan bersamaan tidak memilih
+    // petugas yang sama-sama terlihat memiliki beban paling ringan.
+    $pdo->query('SELECT pg_advisory_xact_lock(8675309, 1)');
+
+    $sql = "
+        SELECT
+            pet.id_user,
+            pet.nama,
+            kepala.nama_desa,
+            kepala.kecamatan_desa,
+            kepala.kabupaten_desa,
+            kepala.provinsi_desa,
+            COUNT(tugas.id_permohonan) AS jumlah_tugas_aktif,
+            MAX(tugas.tanggal_penugasan) AS penugasan_terakhir
+        FROM users pet
+        INNER JOIN users kepala
+            ON kepala.id_user = pet.id_kepala_desa
+           AND kepala.role = 'masyarakat'
+           AND kepala.jenis_akun = 'kepala_desa'
+           AND kepala.status_verifikasi = 'terverifikasi'
+        LEFT JOIN permohonan tugas
+            ON tugas.id_petugas = pet.id_user
+           AND tugas.status NOT IN ('hasil_tersedia', 'ditolak')
+        WHERE pet.role = 'petugas'
+          AND lower(btrim(COALESCE(pet.kecamatan_desa, kepala.kecamatan_desa))) = lower(btrim(kepala.kecamatan_desa))
+          AND lower(btrim(COALESCE(pet.kabupaten_desa, kepala.kabupaten_desa))) = lower(btrim(kepala.kabupaten_desa))
+          AND lower(btrim(COALESCE(pet.provinsi_desa, kepala.provinsi_desa))) = lower(btrim(kepala.provinsi_desa))
+          AND lower(btrim(kepala.kecamatan_desa)) = lower(btrim(:kecamatan))
+          AND lower(btrim(kepala.kabupaten_desa)) = lower(btrim(:kabupaten))
+          AND lower(btrim(kepala.provinsi_desa)) = lower(btrim(:provinsi))
+        GROUP BY
+            pet.id_user, pet.nama, kepala.nama_desa,
+            kepala.kecamatan_desa, kepala.kabupaten_desa, kepala.provinsi_desa
+        ORDER BY
+            COUNT(tugas.id_permohonan) ASC,
+            MAX(tugas.tanggal_penugasan) ASC NULLS FIRST,
+            pet.id_user ASC
+        LIMIT 1
+    ";
+
+    $candidateQuery = $pdo->prepare($sql);
+    $candidateQuery->execute([
+        ':kecamatan' => trim((string)$application['kecamatan']),
+        ':kabupaten' => trim((string)$application['kabupaten_kota']),
+        ':provinsi' => trim((string)$application['provinsi']),
+    ]);
+    $officer = $candidateQuery->fetch(PDO::FETCH_ASSOC);
+
+    if (!$officer) {
+        throw new RuntimeException(
+            'Permohonan belum dapat disetujui karena belum ada petugas terverifikasi '
+            . 'yang sesuai dengan kecamatan, kabupaten/kota, dan provinsi pemohon. '
+            . 'Tambahkan atau verifikasi petugas pada wilayah tersebut, lalu coba kembali.'
+        );
+    }
+
+    $update = $pdo->prepare(
+        "UPDATE permohonan
+         SET id_petugas = ?,
+             id_admin_penugas = ?,
+             tanggal_penugasan = NOW(),
+             status = 'menunggu_petugas',
+             alasan_penolakan = NULL
+         WHERE id_permohonan = ?
+           AND status = 'menunggu_persetujuan'"
+    );
+    $update->execute([
+        (int)$officer['id_user'],
+        $adminId,
+        (int)$application['id_permohonan'],
+    ]);
+
+    if ($update->rowCount() !== 1) {
+        throw new RuntimeException(
+            'Status permohonan berubah saat proses penugasan. Muat ulang halaman dan periksa kembali.'
+        );
+    }
+
+    log_application_history(
+        $pdo,
+        (int)$application['id_permohonan'],
+        $adminId,
+        'petugas_ditugaskan',
+        'Sistem menugaskan ' . $officer['nama']
+            . ' secara otomatis berdasarkan wilayah dan jumlah tugas aktif paling sedikit.',
+        null,
+        [
+            'id_petugas' => (int)$officer['id_user'],
+            'nama_petugas' => $officer['nama'],
+            'jumlah_tugas_aktif_sebelum_penugasan' => (int)$officer['jumlah_tugas_aktif'],
+            'kecamatan' => $officer['kecamatan_desa'],
+            'kabupaten_kota' => $officer['kabupaten_desa'],
+            'provinsi' => $officer['provinsi_desa'],
+            'metode_penugasan' => 'otomatis_load_balancing',
+        ]
+    );
+
+    return $officer;
+}
+
 function action_approve_application(PDO $pdo, array $u, int $appId): void {
     require_role(['admin_pakar']);
-    $q = $pdo->prepare("UPDATE permohonan SET status='menunggu_petugas', alasan_penolakan=NULL WHERE id_permohonan=? AND status='menunggu_persetujuan'");
-    $q->execute([$appId]);
-    if ($q->rowCount() !== 1) throw new RuntimeException('Permohonan tidak lagi menunggu persetujuan.');
-    flash('Permohonan disetujui dan diteruskan ke antrean petugas survei.');
+
+    if ($appId < 1) {
+        throw new RuntimeException('ID permohonan tidak valid.');
+    }
+
+    $pdo->beginTransaction();
+    try {
+        // Kunci permohonan agar tidak disetujui dua kali secara bersamaan.
+        $q = $pdo->prepare(
+            "SELECT *
+             FROM permohonan
+             WHERE id_permohonan = ?
+               AND status = 'menunggu_persetujuan'
+             FOR UPDATE"
+        );
+        $q->execute([$appId]);
+        $application = $q->fetch(PDO::FETCH_ASSOC);
+
+        if (!$application) {
+            throw new RuntimeException('Permohonan tidak lagi menunggu persetujuan atau tidak ditemukan.');
+        }
+
+        $officer = auto_assign_officer_for_application(
+            $pdo,
+            $application,
+            (int)$u['id_user']
+        );
+
+        $pdo->commit();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $e;
+    }
+
+    flash(
+        'Permohonan berhasil disetujui dan otomatis ditugaskan kepada '
+        . $officer['nama'] . ' (' . $officer['nama_desa'] . ').',
+        'success'
+    );
     redirect_to('dashboard');
 }
 

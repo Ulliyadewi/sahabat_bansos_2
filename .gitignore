@@ -1,8 +1,12 @@
+
 # Credentials
 config.local.php
 .env
 .env.*
 !.env.example
+
+# Dependencies
+/vendor/
 
 # Local/editor/runtime
 .DS_Store

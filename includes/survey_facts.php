@@ -1,109 +1,190 @@
+
 <?php
 /**
  * survey_facts.php
- * Pemetaan jawaban PAR01-PAR10 menjadi fakta dasar.
- * Fakta turunan (8, 9, 10) sekarang dihasilkan oleh rule Forward Chaining,
- * bukan langsung dianggap sebagai fakta input dari survei.
+ *
+ * Pemetaan jawaban survei PAR01-PAR10 menjadi fakta awal.
+ * Perhitungan skor kerentanan K01-K10.
+ *
+ * Prinsip:
+ * 1. Fakta harus sesuai dengan jawaban survei.
+ * 2. Fakta yang tidak ditanyakan tidak boleh diasumsikan.
+ * 3. ID fakta yang sudah digunakan tetap dipertahankan.
+ * 4. Seluruh PAR01-PAR10 dipetakan untuk mendukung enam rule R001-R006.
+ *
+ * Cakupan rule:
+ * R001: PAR01 -> fakta 1 (rumah_tidak_layak)
+ * R002: PAR02/PAR03/PAR05 -> fakta 1001/1002/1004
+ * R003: PAR04/PAR08 -> fakta 1003/4
+ * R004: PAR06/PAR07 -> fakta 11/1010
+ * R005: PAR09 -> fakta 6 (kebutuhan_kesehatan)
+ * R006: PAR10 -> fakta 1008 (ada_disabilitas)
  */
 
-/** Normalisasi jawaban agar pencocokan tidak sensitif huruf besar/kecil/spasi. */
-function normalize_survey_answer(?string $value): string {
-    $value = trim((string)$value);
+/**
+ * Normalisasi jawaban.
+ */
+function normalize_survey_answer(?string $value): string
+{
+    $value = trim((string) $value);
+
     $value = function_exists('mb_strtolower')
         ? mb_strtolower($value, 'UTF-8')
         : strtolower($value);
+
     $value = preg_replace('/\s+/u', ' ', $value);
+
     return $value ?? '';
 }
 
-/** Memeriksa jawaban berdasarkan daftar pilihan yang eksplisit. */
-function answer_is_one_of(?string $answer, array $options): bool {
+/**
+ * Memeriksa kesamaan jawaban dengan daftar pilihan.
+ */
+function answer_is_one_of(?string $answer, array $options): bool
+{
     $normalized = normalize_survey_answer($answer);
+
     foreach ($options as $option) {
-        if ($normalized === normalize_survey_answer($option)) return true;
+        if ($normalized === normalize_survey_answer($option)) {
+            return true;
+        }
     }
+
     return false;
 }
 
 /**
- * @param array<string,string> $a Kunci jawaban berupa kode parameter PAR01-PAR10.
- * @return array<int,string> id_fakta => 'true'|'false'. Hanya fakta dasar.
+ * Membentuk fakta awal berdasarkan jawaban survei.
+ *
+ * Nilai:
+ * true  = fakta teridentifikasi.
+ * false = jawaban menunjukkan kondisi tidak terpenuhi.
+ *
+ * @return array<int,string>
  */
-function build_fact_map(array $a): array {
-    $tf = static fn(bool $value): string => $value ? 'true' : 'false';
+function build_fact_map(array $a): array
+{
+    $tf = static fn(bool $value): string =>
+        $value ? 'true' : 'false';
 
-    // Fakta 1: kondisi rumah tidak layak.
+    /*
+     * PAR01: Kondisi tempat tinggal.
+     */
     $f1 = answer_is_one_of($a['PAR01'] ?? '', [
         'Milik Sendiri (Tidak Layak)',
         'Milik Sendiri (Rusak Berat)',
         'Numpang/Tidak Layak',
     ]);
 
-    // Fakta 2: kerusakan bangunan berat.
     $f2 = answer_is_one_of($a['PAR01'] ?? '', [
         'Milik Sendiri (Rusak Berat)',
     ]);
 
-    // Fakta 4: pekerjaan tidak stabil.
+    /*
+     * PAR08: Kondisi pekerjaan.
+     *
+     * Buruh/pekerja lepas tetap termasuk bekerja.
+     * Tidak bekerja merupakan kondisi yang berbeda.
+     */
     $f4 = answer_is_one_of($a['PAR08'] ?? '', [
-        'Buruh/Pekerja Lepas/Tidak Bekerja',
+        'Buruh/Pekerja Lepas',
         'Pekerjaan tidak tetap',
+        'Tidak Bekerja',
+
+        // Kompatibilitas dengan jawaban survei lama.
+        'Buruh/Pekerja Lepas/Tidak Bekerja',
     ]);
 
-    // Fakta 6: terdapat kebutuhan kesehatan.
+    $f1005 = answer_is_one_of($a['PAR08'] ?? '', [
+        'Tidak Bekerja',
+    ]);
+
+    /*
+     * PAR09: Kondisi kesehatan.
+     */
     $f6 = answer_is_one_of($a['PAR09'] ?? '', [
         'Ada kebutuhan kesehatan',
+        'Sakit kronis',
+        'Kebutuhan kesehatan tinggi',
+
+        // Kompatibilitas dengan data lama.
         'Sakit kronis/kebutuhan kesehatan tinggi',
     ]);
 
-    // Fakta 7: terdapat kebutuhan terkait disabilitas.
+    $f1007 = answer_is_one_of($a['PAR09'] ?? '', [
+        'Sakit kronis',
+        'Kebutuhan kesehatan tinggi',
+
+        // Data lama tidak dapat dibedakan secara lebih rinci.
+        'Sakit kronis/kebutuhan kesehatan tinggi',
+    ]);
+
+    /*
+     * Fakta penyakit kronis.
+     *
+     * Data lama yang menggabungkan sakit kronis dan kebutuhan
+     * kesehatan tinggi tidak otomatis dianggap penyakit kronis.
+     */
+    $f1011 = answer_is_one_of($a['PAR09'] ?? '', [
+        'Sakit kronis',
+    ]);
+
+    /*
+     * PAR10: Kondisi disabilitas.
+     */
     $f7 = answer_is_one_of($a['PAR10'] ?? '', [
         'Ya, ada kebutuhan terkait disabilitas',
     ]);
 
-    // Fakta 11: beban tanggungan tinggi.
+    $f1008 = $f7;
+
+    /*
+     * PAR06: Jumlah anggota rumah tangga.
+     *
+     * Fakta ID 11 harus memiliki nama yang menggambarkan
+     * jumlah anggota rumah tangga besar, bukan jumlah tanggungan.
+     */
     $f11 = answer_is_one_of($a['PAR06'] ?? '', [
         '3-4 Orang',
         '5 Orang atau Lebih',
     ]);
 
-    // Fakta turunan yang memiliki ID valid pada tabel fakta.
-    // ID 26, 27, dan 28 tidak digunakan karena tidak tersedia pada tabel fakta.
+    /*
+     * PAR02: Sumber air.
+     */
     $f1001 = answer_is_one_of($a['PAR02'] ?? '', [
         'Sumur tidak terlindungi',
         'Sungai/sumber tidak layak',
     ]);
 
+    /*
+     * PAR03: Energi memasak.
+     */
     $f1002 = answer_is_one_of($a['PAR03'] ?? '', [
         'Kayu bakar',
     ]);
 
+    /*
+     * PAR04: Kepemilikan aset.
+     */
     $f1003 = answer_is_one_of($a['PAR04'] ?? '', [
         'Aset terbatas',
         'Tidak memiliki aset penting',
     ]);
 
+    /*
+     * PAR05: Akses listrik.
+     */
     $f1004 = answer_is_one_of($a['PAR05'] ?? '', [
         'Daya listrik rendah',
         'Tidak memiliki sambungan listrik',
     ]);
 
-    $f1005 = answer_is_one_of($a['PAR08'] ?? '', [
-        'Buruh/Pekerja Lepas/Tidak Bekerja',
-    ]);
-
-    $f1007 = answer_is_one_of($a['PAR09'] ?? '', [
-        'Sakit kronis/kebutuhan kesehatan tinggi',
-    ]);
-
-    $f1008 = $f7;
-
+    /*
+     * PAR07: Pendidikan keluarga.
+     */
     $f1010 = answer_is_one_of($a['PAR07'] ?? '', [
         'SD atau tidak tamat SD',
-    ]);
-
-    $f1011 = answer_is_one_of($a['PAR09'] ?? '', [
-        'Sakit kronis/kebutuhan kesehatan tinggi',
     ]);
 
     return [
@@ -125,8 +206,11 @@ function build_fact_map(array $a): array {
     ];
 }
 
-/** id_fakta => id_parameter sumber jawaban surveinya. */
-function fact_answer_param_map(): array {
+/**
+ * Pemetaan fakta terhadap parameter sumber jawaban.
+ */
+function fact_answer_param_map(): array
+{
     return [
         1    => 1,
         2    => 1,
@@ -146,36 +230,176 @@ function fact_answer_param_map(): array {
     ];
 }
 
-/** Menghitung skor prototipe 0-10 per kategori K01-K10 dari jawaban survei. */
-function calculate_vulnerability_scores(array $answers): array {
+/**
+ * Menghitung skor kerentanan K01-K10.
+ *
+ * Setiap indikator memiliki nilai 0, 5, atau 10.
+ * Total maksimum adalah 100.
+ */
+function calculate_vulnerability_scores(array $answers): array
+{
     $scores = [
-        'K01' => answer_is_one_of($answers['PAR01'] ?? '', ['Milik Sendiri (Tidak Layak)', 'Milik Sendiri (Rusak Berat)', 'Numpang/Tidak Layak']) ? 10 : (answer_is_one_of($answers['PAR01'] ?? '', ['Kontrak/Sewa']) ? 5 : 0),
-        'K02' => answer_is_one_of($answers['PAR02'] ?? '', ['Sumur tidak terlindungi', 'Sungai/sumber tidak layak']) ? 10 : (answer_is_one_of($answers['PAR02'] ?? '', ['Sumur terlindungi']) ? 5 : 0),
-        'K03' => answer_is_one_of($answers['PAR03'] ?? '', ['Kayu bakar']) ? 10 : (answer_is_one_of($answers['PAR03'] ?? '', ['Minyak tanah']) ? 5 : 0),
-        'K04' => answer_is_one_of($answers['PAR04'] ?? '', ['Tidak memiliki aset penting']) ? 10 : (answer_is_one_of($answers['PAR04'] ?? '', ['Aset terbatas']) ? 5 : 0),
-        'K05' => answer_is_one_of($answers['PAR05'] ?? '', ['Tidak memiliki sambungan listrik']) ? 10 : (answer_is_one_of($answers['PAR05'] ?? '', ['Daya listrik rendah']) ? 5 : 0),
-        'K06' => answer_is_one_of($answers['PAR06'] ?? '', ['5 Orang atau Lebih']) ? 10 : (answer_is_one_of($answers['PAR06'] ?? '', ['3-4 Orang']) ? 5 : 0),
-        'K07' => answer_is_one_of($answers['PAR07'] ?? '', ['SD atau tidak tamat SD']) ? 10 : (answer_is_one_of($answers['PAR07'] ?? '', ['SMP']) ? 5 : 0),
-        'K08' => answer_is_one_of($answers['PAR08'] ?? '', ['Buruh/Pekerja Lepas/Tidak Bekerja', 'Pekerjaan tidak tetap']) ? 10 : (answer_is_one_of($answers['PAR08'] ?? '', ['Wiraswasta Menengah']) ? 5 : 0),
-        'K09' => answer_is_one_of($answers['PAR09'] ?? '', ['Sakit kronis/kebutuhan kesehatan tinggi']) ? 10 : (answer_is_one_of($answers['PAR09'] ?? '', ['Ada kebutuhan kesehatan']) ? 5 : 0),
-        'K10' => answer_is_one_of($answers['PAR10'] ?? '', ['Ya, ada kebutuhan terkait disabilitas']) ? 10 : 0,
-    ];
-    return ['scores' => $scores, 'total' => array_sum($scores)];
-}
 
-/** P1 adalah skor kerentanan tertinggi, P10 skor terendah. */
-function priority_from_score(int $score): string {
-    $score = max(0, min(100, $score));
-    $number = $score === 100 ? 1 : 10 - (int)floor($score / 10);
-    return 'PRI' . str_pad((string)$number, 2, '0', STR_PAD_LEFT);
+        // K01: Kondisi tempat tinggal.
+        'K01' => answer_is_one_of(
+            $answers['PAR01'] ?? '',
+            [
+                'Milik Sendiri (Tidak Layak)',
+                'Milik Sendiri (Rusak Berat)',
+                'Numpang/Tidak Layak',
+            ]
+        ) ? 10 : (
+            answer_is_one_of($answers['PAR01'] ?? '', [
+                'Kontrak/Sewa',
+            ]) ? 5 : 0
+        ),
+
+        // K02: Sumber air.
+        'K02' => answer_is_one_of(
+            $answers['PAR02'] ?? '',
+            [
+                'Sumur tidak terlindungi',
+                'Sungai/sumber tidak layak',
+            ]
+        ) ? 10 : (
+            answer_is_one_of($answers['PAR02'] ?? '', [
+                'Sumur terlindungi',
+            ]) ? 5 : 0
+        ),
+
+        // K03: Energi memasak.
+        'K03' => answer_is_one_of(
+            $answers['PAR03'] ?? '',
+            ['Kayu bakar']
+        ) ? 10 : (
+            answer_is_one_of($answers['PAR03'] ?? '', [
+                'Minyak tanah',
+            ]) ? 5 : 0
+        ),
+
+        // K04: Kepemilikan aset.
+        'K04' => answer_is_one_of(
+            $answers['PAR04'] ?? '',
+            ['Tidak memiliki aset penting']
+        ) ? 10 : (
+            answer_is_one_of($answers['PAR04'] ?? '', [
+                'Aset terbatas',
+            ]) ? 5 : 0
+        ),
+
+        // K05: Akses listrik.
+        'K05' => answer_is_one_of(
+            $answers['PAR05'] ?? '',
+            ['Tidak memiliki sambungan listrik']
+        ) ? 10 : (
+            answer_is_one_of($answers['PAR05'] ?? '', [
+                'Daya listrik rendah',
+            ]) ? 5 : 0
+        ),
+
+        // K06: Jumlah anggota rumah tangga.
+        'K06' => answer_is_one_of(
+            $answers['PAR06'] ?? '',
+            ['5 Orang atau Lebih']
+        ) ? 10 : (
+            answer_is_one_of($answers['PAR06'] ?? '', [
+                '3-4 Orang',
+            ]) ? 5 : 0
+        ),
+
+        // K07: Pendidikan keluarga.
+        'K07' => answer_is_one_of(
+            $answers['PAR07'] ?? '',
+            ['SD atau tidak tamat SD']
+        ) ? 10 : (
+            answer_is_one_of($answers['PAR07'] ?? '', [
+                'SMP',
+            ]) ? 5 : 0
+        ),
+
+        // K08: Kondisi pekerjaan.
+        'K08' => answer_is_one_of(
+            $answers['PAR08'] ?? '',
+            [
+                'Buruh/Pekerja Lepas',
+                'Pekerjaan tidak tetap',
+                'Tidak Bekerja',
+
+                // Kompatibilitas data lama.
+                'Buruh/Pekerja Lepas/Tidak Bekerja',
+            ]
+        ) ? 10 : (
+            answer_is_one_of($answers['PAR08'] ?? '', [
+                'Wiraswasta Menengah',
+            ]) ? 5 : 0
+        ),
+
+        // K09: Kondisi kesehatan.
+        'K09' => answer_is_one_of(
+            $answers['PAR09'] ?? '',
+            [
+                'Sakit kronis',
+                'Kebutuhan kesehatan tinggi',
+                'Sakit kronis/kebutuhan kesehatan tinggi',
+            ]
+        ) ? 10 : (
+            answer_is_one_of($answers['PAR09'] ?? '', [
+                'Ada kebutuhan kesehatan',
+            ]) ? 5 : 0
+        ),
+
+        // K10: Kebutuhan terkait disabilitas.
+        'K10' => answer_is_one_of(
+            $answers['PAR10'] ?? '',
+            ['Ya, ada kebutuhan terkait disabilitas']
+        ) ? 10 : 0,
+    ];
+
+    return [
+        'scores' => $scores,
+        'total' => array_sum($scores),
+    ];
 }
 
 /**
- * Status prioritas bantuan berdasarkan keputusan pengembangan Sahabat Bansos.
- * P7-P10 tidak masuk kelompok prioritas, tetapi tetap memerlukan tinjauan Admin/Pakar.
+ * Mengubah skor menjadi kategori prioritas PRI01-PRI10.
+ *
+ * 90-100 = PRI01
+ * 80-89  = PRI02
+ * 70-79  = PRI03
+ * 60-69  = PRI04
+ * 50-59  = PRI05
+ * 40-49  = PRI06
+ * 30-39  = PRI07
+ * 20-29  = PRI08
+ * 10-19  = PRI09
+ * 0-9    = PRI10
  */
-function priority_assistance_status(?string $priority): array {
-    $priority = strtoupper(trim((string)$priority));
+function priority_from_score(int $score): string
+{
+    $score = max(0, min(100, $score));
+
+    $number = $score === 100
+        ? 1
+        : 10 - (int) floor($score / 10);
+
+    return 'PRI' . str_pad(
+        (string) $number,
+        2,
+        '0',
+        STR_PAD_LEFT
+    );
+}
+
+/**
+ * Status kelompok prioritas berdasarkan kebijakan prototipe.
+ *
+ * Bukan keputusan resmi kelayakan penerima bantuan.
+ */
+function priority_assistance_status(?string $priority): array
+{
+    $priority = strtoupper(trim((string) $priority));
+
     if (!preg_match('/^PRI(0[1-9]|10)$/', $priority)) {
         return [
             'kode' => 'belum_ditetapkan',
@@ -186,68 +410,102 @@ function priority_assistance_status(?string $priority): array {
         ];
     }
 
-    $number = (int)substr($priority, 3);
+    $number = (int) substr($priority, 3);
+
     if ($number <= 6) {
         return [
             'kode' => 'prioritas_bantuan',
-            'label' => 'Masuk kelompok prioritas bantuan',
-            'keterangan' => 'Hasil sistem menunjukkan tingkat kerentanan yang termasuk kelompok prioritas. Penetapan penerima tetap memerlukan verifikasi dan keputusan Admin/Pakar sesuai kebijakan bantuan.',
+            'label' => 'Kelompok dengan prioritas lebih tinggi',
+            'keterangan' => 'Hasil sistem menunjukkan tingkat kerentanan yang termasuk kelompok prioritas lebih tinggi. Penetapan penerima tetap memerlukan verifikasi dan keputusan Admin/Pakar.',
             'masuk_prioritas' => true,
             'perlu_tinjauan' => true,
         ];
     }
 
     return [
-        'kode' => 'bukan_prioritas',
-        'label' => 'Tidak masuk kelompok prioritas bantuan',
-        'keterangan' => 'Kategori P7-P10 menunjukkan tingkat kerentanan rendah dan tidak direkomendasikan sebagai kelompok penerima bantuan berdasarkan klasifikasi sistem. Permohonan tidak masuk kelompok prioritas bantuan; keputusan administratif tetap ditetapkan Admin/Pakar sesuai kebijakan yang berlaku.',
+        'kode' => 'prioritas_lebih_rendah',
+        'label' => 'Kelompok dengan prioritas lebih rendah',
+        'keterangan' => 'Hasil sistem menunjukkan tingkat kerentanan yang lebih rendah dibandingkan kelompok prioritas lainnya. Hasil ini bukan keputusan mutlak mengenai hak penerimaan bantuan.',
         'masuk_prioritas' => false,
         'perlu_tinjauan' => true,
     ];
 }
 
-function priority_explanation(array $analysis, array $answers = []): string {
-    $score = (float)($analysis['skor_total'] ?? 0);
-    $priority = (string)($analysis['kode_prioritas'] ?? 'PRI10');
+/**
+ * Membuat penjelasan hasil prioritas.
+ */
+function priority_explanation(array $analysis, array $answers = []): string
+{
+    $score = (float) ($analysis['skor_total'] ?? 0);
+
+    $priority = strtoupper(
+        (string) ($analysis['kode_prioritas'] ?? '')
+    );
+
     $labels = [
         'K01' => 'kondisi tempat tinggal',
         'K02' => 'akses sumber air',
         'K03' => 'energi memasak',
         'K04' => 'kepemilikan aset',
         'K05' => 'daya listrik',
-        'K06' => 'beban anggota rumah tangga',
+        'K06' => 'jumlah anggota rumah tangga',
         'K07' => 'pendidikan keluarga',
-        'K08' => 'pekerjaan dan pendapatan',
+        'K08' => 'kondisi pekerjaan',
         'K09' => 'kondisi kesehatan',
-        'K10' => 'kondisi disabilitas',
+        'K10' => 'kebutuhan terkait disabilitas',
     ];
-    $detail = json_decode((string)($analysis['skor_detail'] ?? ''), true);
+
+    $detail = $analysis['skor_detail'] ?? [];
+
+    if (is_string($detail)) {
+        $detail = json_decode($detail, true);
+    }
+
     $factors = [];
+
     if (is_array($detail)) {
         foreach ($detail as $code => $value) {
-            if ((float)$value > 0 && isset($labels[$code])) $factors[] = $labels[$code];
+            if (
+                (float) $value > 0
+                && isset($labels[$code])
+            ) {
+                $factors[] = $labels[$code];
+            }
         }
     }
-    $factorText = $factors ? implode(', ', $factors) : 'belum terdapat indikator kerentanan yang bernilai tinggi';
-    $priorityName = preg_replace('/^PRI/', 'P', $priority);
-    $meaning = match ($priority) {
-        'PRI01' => 'sangat rentan dan menjadi prioritas utama karena hampir seluruh aspek kebutuhan dasar menunjukkan kondisi tidak mampu',
-        'PRI02' => 'sangat rentan karena sebagian besar aspek kebutuhan dasar dan ekonomi menunjukkan keterbatasan berat',
-        'PRI03' => 'rentan tinggi karena beberapa kebutuhan dasar, ekonomi, atau kesehatan menunjukkan kondisi yang memerlukan dukungan',
-        'PRI04' => 'rentan karena terdapat kombinasi keterbatasan kebutuhan dasar dan kemampuan ekonomi rumah tangga',
-        'PRI05' => 'memiliki kerentanan menengah dan perlu dipertimbangkan berdasarkan keterbatasan yang ditemukan',
-        'PRI06' => 'memiliki kerentanan sedang-rendah dengan beberapa indikator yang masih perlu diperhatikan',
-        'PRI07' => 'memiliki kerentanan rendah, meskipun terdapat indikator tertentu yang perlu dipantau',
-        'PRI08' => 'memiliki kerentanan rendah dengan sedikit indikator keterbatasan',
-        'PRI09' => 'memiliki kerentanan sangat rendah dan hanya menunjukkan sedikit tanda kebutuhan',
-        default => 'belum menunjukkan kerentanan yang berarti berdasarkan jawaban survei yang tersedia',
+
+    $factorText = !empty($factors)
+        ? implode(', ', $factors)
+        : 'belum terdapat indikator dengan skor kerentanan positif';
+
+    $number = preg_match('/^PRI(0[1-9]|10)$/', $priority)
+        ? (int) substr($priority, 3)
+        : 10;
+
+    $meaning = match ($number) {
+        1 => 'memiliki skor kerentanan paling tinggi dalam klasifikasi sistem',
+        2 => 'memiliki skor kerentanan sangat tinggi',
+        3 => 'memiliki skor kerentanan tinggi',
+        4 => 'memiliki skor kerentanan cukup tinggi',
+        5 => 'memiliki skor kerentanan menengah',
+        6 => 'memiliki skor kerentanan menengah ke bawah',
+        7 => 'memiliki skor kerentanan relatif rendah',
+        8 => 'memiliki skor kerentanan rendah',
+        9 => 'memiliki skor kerentanan sangat rendah',
+        default => 'memiliki skor kerentanan paling rendah dalam klasifikasi sistem',
     };
+
+    $status = priority_assistance_status($priority);
+
     return sprintf(
-        'Kategori %s berarti rumah tangga %s. Hasil survei menunjukkan perhatian pada %s dengan skor kerentanan %.0f/100. %s Keputusan administratif tetap berada pada Admin/Pakar sesuai kebijakan bantuan sosial.',
-        $priorityName,
+        'Kategori P%02d menunjukkan bahwa rumah tangga %s. '
+        . 'Indikator yang memperoleh skor positif meliputi %s. '
+        . 'Total skor kerentanan adalah %.0f dari 100. %s '
+        . 'Hasil ini merupakan klasifikasi prototipe dan tetap memerlukan verifikasi Admin/Pakar.',
+        $number,
         $meaning,
         $factorText,
         $score,
-        priority_assistance_status($priority)['keterangan']
+        $status['keterangan']
     );
 }

@@ -238,8 +238,65 @@ $cssFiles = ['base', 'buttons', 'forms', 'login', 'landing', 'layout', 'dashboar
           <label>Dokumen identitas / SK Kepala Desa (PDF/JPG/PNG, maksimal 5 file, 5 MB per file)<input type="file" name="dokumen_kepala_desa[]" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple></label>
         </div>
         <label>Username<input name="username" minlength="3" maxlength="50" pattern="[A-Za-z0-9_.-]+" autocomplete="username" required placeholder="Buat username"></label>
-        <label>Password<div class="password-field"><input id="register-password" name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="Minimal 8 karakter"><button class="password-toggle" type="button" data-password-target="register-password" aria-label="Tampilkan password" aria-pressed="false"><svg class="icon-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="icon-eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/></svg></button></div></label>
-        <label>Ulangi password<div class="password-field"><input id="register-password-confirm" name="password_confirm" type="password" minlength="8" autocomplete="new-password" required placeholder="Ulangi password"><button class="password-toggle" type="button" data-password-target="register-password-confirm" aria-label="Tampilkan password" aria-pressed="false"><svg class="icon-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="icon-eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/></svg></button></div></label>
+        <label>Password
+          <div class="password-field">
+            <input
+              id="register-password"
+              name="password"
+              type="password"
+              minlength="8"
+              autocomplete="new-password"
+              required
+              placeholder="Minimal 8 karakter"
+            >
+            <button
+              class="password-toggle"
+              type="button"
+              data-password-target="register-password"
+              aria-label="Tampilkan password"
+              aria-pressed="false"
+            >
+              <svg class="icon-eye" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg class="icon-eye-off" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+                <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/>
+              </svg>
+            </button>
+          </div>
+        </label>
+
+        <label>Ulangi password
+          <div class="password-field">
+            <input
+              id="register-password-confirm"
+              name="password_confirm"
+              type="password"
+              minlength="8"
+              autocomplete="new-password"
+              required
+              placeholder="Ulangi password"
+            >
+            <button
+              class="password-toggle"
+              type="button"
+              data-password-target="register-password-confirm"
+              aria-label="Tampilkan password"
+              aria-pressed="false"
+            >
+              <svg class="icon-eye" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg class="icon-eye-off" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+                <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/>
+              </svg>
+            </button>
+          </div>
+        </label>
         <button class="btn primary full" type="submit">Buat akun <span>→</span></button>
       </form>
       <script>
@@ -302,17 +359,64 @@ $cssFiles = ['base', 'buttons', 'forms', 'login', 'landing', 'layout', 'dashboar
         });
       </script>
       <p class="tiny muted-text"><a href="index.php?page=login">Sudah punya akun? Masuk</a></p>
+
     <?php else: ?>
       <form method="post" action="index.php?page=login" class="stack">
         <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
         <input type="hidden" name="action" value="login">
         <label>Username<input name="username" autocomplete="username" required placeholder="Masukkan username"></label>
-        <label>Password<input name="password" type="password" autocomplete="current-password" required placeholder="Masukkan password"></label>
+        <label>Password
+          <div class="password-field login-password-field">
+            <input
+              id="login-password"
+              name="password"
+              type="password"
+              autocomplete="current-password"
+              required
+              placeholder="Masukkan password"
+            >
+            <button
+              class="password-toggle login-password-toggle"
+              type="button"
+              data-password-target="login-password"
+              aria-label="Tampilkan password"
+              aria-pressed="false"
+            >
+              <svg class="icon-eye" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+              <svg class="icon-eye-off" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+                <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/>
+              </svg>
+            </button>
+          </div>
+        </label>
         <button class="btn primary full" type="submit">Masuk <span>→</span></button>
       </form>
+
+      <script>
+        (function () {
+          const button = document.querySelector('.login-password-toggle');
+          if (!button) return;
+
+          button.addEventListener('click', function () {
+            const input = document.getElementById(button.dataset.passwordTarget);
+            if (!input) return;
+
+            const visible = input.type === 'password';
+            input.type = visible ? 'text' : 'password';
+            button.classList.toggle('is-visible', visible);
+            button.setAttribute(
+              'aria-label',
+              visible ? 'Sembunyikan password' : 'Tampilkan password'
+            );
+            button.setAttribute('aria-pressed', visible ? 'true' : 'false');
+          });
+        })();
+      </script>
       <p class="tiny muted-text"><a href="index.php?page=register">Belum punya akun? Daftar di sini</a></p>
-      
-      <p class="tiny muted-text">Untuk demo lokal. Password pada data SQL awal belum di-hash.</p>
     <?php endif; ?>
     </div>
   </section>
@@ -349,49 +453,239 @@ $cssFiles = ['base', 'buttons', 'forms', 'login', 'landing', 'layout', 'dashboar
   </aside>
 
   <main class="main-area">
+    <?php
+    $displayRoleName = ($user['role'] === 'masyarakat' && ($user['jenis_akun'] ?? 'warga') === 'kepala_desa')
+        ? 'Kepala Desa'
+        : $roleNames[$user['role']];
+
+    // Wilayah kerja petugas berasal dari data wilayah yang tersimpan pada akun.
+    // Ditampilkan pada header di seluruh halaman setelah login.
+    $headerOfficerRegion = [];
+    if (($user['role'] ?? '') === 'petugas') {
+        $headerOfficerRegion = array_values(array_filter([
+            $user['nama_desa'] ?? '',
+            $user['kecamatan_desa'] ?? '',
+            $user['kabupaten_desa'] ?? '',
+            $user['provinsi_desa'] ?? ''
+        ], static fn($value) => trim((string) $value) !== ''));
+    }
+    $headerOfficerRegionText = implode(', ', $headerOfficerRegion);
+    ?>
     <header class="topbar">
       <button class="mobile-menu-toggle" type="button" aria-label="Buka navigasi" aria-expanded="false">☰</button>
       <div>
-        <?php $displayRoleName = ($user['role'] === 'masyarakat' && ($user['jenis_akun'] ?? 'warga') === 'kepala_desa') ? 'Kepala Desa' : $roleNames[$user['role']]; ?>
         <div class="breadcrumb">Sahabat Bansos <span>/</span> <?= h($displayRoleName) ?></div>
         <h1><?= h(page_title($page)) ?></h1>
       </div>
       <div class="user-pill">
         <div class="avatar"><?= h(mb_strtoupper(mb_substr($user['nama'], 0, 1))) ?></div>
-        <div><strong><?= h($user['nama']) ?></strong><small><?= h($displayRoleName) ?></small></div>
+        <div class="user-pill-info">
+          <strong><?= h($user['nama']) ?></strong>
+          <small><?= h($displayRoleName) ?></small>
+          <?php if (($user['role'] ?? '') === 'petugas'): ?>
+            <small class="header-officer-region" title="Wilayah kerja">
+              <span aria-hidden="true">⌖</span>
+              <?= $headerOfficerRegionText !== ''
+                  ? h($headerOfficerRegionText)
+                  : 'Wilayah kerja belum diatur'
+              ?>
+            </small>
+          <?php endif; ?>
+        </div>
       </div>
     </header>
+
+<style>
+  .user-pill-info { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .header-officer-region { display: block; max-width: min(34vw, 360px); overflow-wrap: anywhere; line-height: 1.35; }
+  .header-officer-region span { margin-right: 3px; }
+  @media (max-width: 640px) {
+    .header-officer-region { max-width: 42vw; font-size: 10px; }
+  }
+</style>
     <?php if ($flash): ?><div class="alert toast-source <?= h($flash['type']) ?>" role="status"><?= h($flash['message']) ?></div><?php endif; ?>
     <?php if ($loginError): ?><div class="alert toast-source danger" role="alert"><?= h($loginError) ?></div><?php endif; ?>
 
 <?php if ($page === 'dashboard'): ?>
 <?php
-/** dashboard.php — dashboard untuk ketiga peran (masyarakat, petugas, admin_pakar). */
-$rows     = fetch_dashboard_rows($pdo, $user);
-$pending  = count(array_filter($rows, fn($r) => in_array($r['status'], ['menunggu_persetujuan', 'menunggu_petugas', 'sedang_disurvei', 'menunggu_analisis', 'perlu_perbaikan'], true)));
-$approved = count(array_filter($rows, fn($r) => $r['status'] === 'hasil_tersedia'));
+/** dashboard.php — dashboard untuk ketiga peran. */
 
-$displayRole = ($user['role'] === 'masyarakat' && ($user['jenis_akun'] ?? 'warga') === 'kepala_desa') ? 'Kepala Desa' : $roleNames[$user['role']];
+$rows = fetch_dashboard_rows($pdo, $user);
+
+$pending = count(array_filter(
+    $rows,
+    fn($r) => in_array(
+        $r['status'],
+        [
+            'menunggu_persetujuan',
+            'menunggu_petugas',
+            'sedang_disurvei',
+            'menunggu_analisis',
+            'perlu_perbaikan'
+        ],
+        true
+    )
+));
+
+$approved = count(array_filter(
+    $rows,
+    fn($r) => $r['status'] === 'hasil_tersedia'
+));
+
+$isVillageHead = (
+    $user['role'] === 'masyarakat' &&
+    ($user['jenis_akun'] ?? 'warga') === 'kepala_desa'
+);
+
+$displayRole = $isVillageHead
+    ? 'Kepala Desa'
+    : $roleNames[$user['role']];
+
 $bannerText = [
-    'masyarakat'  => ($user['jenis_akun'] ?? 'warga') === 'kepala_desa' ? 'Ajukan bantuan atas nama warga di wilayah desa yang telah diverifikasi.' : 'Ajukan permohonan secara mandiri dan pantau perkembangannya di sini.',
-    'petugas'     => 'Kelola tugas lapangan, lengkapi data, lalu kirim hasil survei untuk ditinjau.',
-    'admin_pakar' => 'Tinjau hasil survei dan ambil keputusan berdasarkan aturan sistem pakar.',
+    'masyarakat' => $isVillageHead
+        ? 'Ajukan bantuan atas nama warga di wilayah desa yang telah diverifikasi.'
+        : 'Ajukan permohonan secara mandiri dan pantau perkembangannya di sini.',
+
+    'petugas' => 'Kelola tugas lapangan, lengkapi data, lalu kirim hasil survei untuk ditinjau.',
+
+    'admin_pakar' => 'Tinjau hasil survei dan ambil keputusan berdasarkan aturan sistem pakar.'
 ];
+
+/*
+ * Wilayah pada banner:
+ * - Kepala Desa: berasal dari wilayah akun yang sudah diverifikasi.
+ * - Petugas: berasal dari wilayah kerja akun petugas.
+ * - Masyarakat mandiri: berasal dari pengajuan mandiri terakhir.
+ *   Wilayah tidak ditebak dari lokasi perangkat.
+ */
+$villageRegion = [];
+
+if ($isVillageHead) {
+    $villageRegion = [
+        $user['nama_desa'] ?? '',
+        $user['kecamatan_desa'] ?? '',
+        $user['kabupaten_desa'] ?? '',
+        $user['provinsi_desa'] ?? ''
+    ];
+} elseif ($user['role'] === 'petugas') {
+    $villageRegion = [
+        $user['nama_desa'] ?? '',
+        $user['kecamatan_desa'] ?? '',
+        $user['kabupaten_desa'] ?? '',
+        $user['provinsi_desa'] ?? ''
+    ];
+} elseif ($user['role'] === 'masyarakat') {
+    $regionStmt = $pdo->prepare("
+        SELECT desa, kecamatan, kabupaten_kota, provinsi
+        FROM public.permohonan
+        WHERE (id_user = :id_user OR id_user_pemohon = :id_pemohon)
+          AND COALESCE(metode_pengajuan, 'mandiri') = 'mandiri'
+        ORDER BY tanggal_pengajuan DESC, id_permohonan DESC
+        LIMIT 1
+    ");
+    $regionStmt->execute([
+        'id_user' => (int) $user['id_user'],
+        'id_pemohon' => (int) $user['id_user']
+    ]);
+    $latestRegion = $regionStmt->fetch(PDO::FETCH_ASSOC) ?: [];
+    $villageRegion = [
+        $latestRegion['desa'] ?? '',
+        $latestRegion['kecamatan'] ?? '',
+        $latestRegion['kabupaten_kota'] ?? '',
+        $latestRegion['provinsi'] ?? ''
+    ];
+}
+
+$villageRegion = array_values(array_filter(
+    $villageRegion,
+    static fn($value) => trim((string) $value) !== ''
+));
+$regionText = implode(', ', $villageRegion);
+$showDashboardRegion = in_array($user['role'], ['masyarakat', 'petugas'], true);
+$regionEmptyText = $user['role'] === 'petugas'
+    ? 'Wilayah kerja belum diatur pada akun petugas.'
+    : 'Wilayah akan tampil setelah pengajuan mandiri pertama.';
 ?>
+
 <section class="welcome-banner">
-  <div>
-    <p class="eyebrow">PANEL <?= h(mb_strtoupper($displayRole)) ?></p>
-    <h2>Halo, <?= h(explode(' ', $user['nama'])[0]) ?></h2>
-    <p><?= h($bannerText[$user['role']]) ?></p>
-  </div>
-  <div class="banner-mark" aria-hidden="true"><img src="assets/img/banner-bantuan.jpg" alt=""></div>
+    <div class="welcome-banner-content">
+
+        <p class="eyebrow">
+            PANEL <?= h(mb_strtoupper($displayRole)) ?>
+        </p>
+
+        <h2>
+            Halo, <?= h(explode(' ', $user['nama'])[0]) ?>
+        </h2>
+
+        <p class="welcome-description">
+            <?= h($bannerText[$user['role']]) ?>
+        </p>
+
+        <?php if ($showDashboardRegion): ?>
+            <div class="welcome-region">
+                <span class="welcome-region-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/>
+                        <circle cx="12" cy="10" r="2.5"/>
+                    </svg>
+                </span>
+
+                <div class="welcome-region-info">
+                    <span class="welcome-region-label">
+                        WILAYAH ADMINISTRASI
+                    </span>
+
+                    <strong>
+                        <?= $regionText !== ''
+                            ? h($regionText)
+                            : $regionEmptyText
+                        ?>
+                    </strong>
+                </div>
+            </div>
+        <?php endif; ?>
+
+    </div>
+
+    <div class="banner-mark" aria-hidden="true">
+        <img
+            src="assets/img/banner-bantuan.jpg"
+            alt=""
+        >
+    </div>
 </section>
 
 <section class="stats-grid">
-  <div class="stat-card"><span class="stat-icon purple">▦</span><span class="stat-label">Total permohonan</span><strong><?= count($rows) ?></strong><small>Data sesuai panel kamu</small></div>
-  <div class="stat-card"><span class="stat-icon orange">◷</span><span class="stat-label"><?= $user['role'] === 'masyarakat' ? 'Dalam proses' : ($user['role'] === 'admin_pakar' ? 'Menunggu persetujuan / tinjauan' : 'Perlu ditangani') ?></span><strong><?= $pending ?></strong><small>Belum selesai seluruhnya</small></div>
-  <div class="stat-card"><span class="stat-icon blue">✓</span><span class="stat-label">Hasil disetujui</span><strong><?= $approved ?></strong><small>Sudah ditinjau Admin/Pakar</small></div>
+    <div class="stat-card">
+        <span class="stat-icon purple">▦</span>
+        <span class="stat-label">Total permohonan</span>
+        <strong><?= count($rows) ?></strong>
+        <small>Data sesuai panel kamu</small>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-icon orange">◷</span>
+        <span class="stat-label">
+            <?= $user['role'] === 'masyarakat'
+                ? 'Dalam proses'
+                : ($user['role'] === 'admin_pakar'
+                    ? 'Menunggu persetujuan / tinjauan'
+                    : 'Perlu ditangani')
+            ?>
+        </span>
+        <strong><?= $pending ?></strong>
+        <small>Belum selesai seluruhnya</small>
+    </div>
+
+    <div class="stat-card">
+        <span class="stat-icon blue">✓</span>
+        <span class="stat-label">Hasil disetujui</span>
+        <strong><?= $approved ?></strong>
+        <small>Sudah ditinjau Admin/Pakar</small>
+    </div>
 </section>
+
 
 <?php if ($user['role'] === 'masyarakat'): ?>
   <section class="content-card">
@@ -491,7 +785,7 @@ $bannerText = [
             <?php endif; ?>
 
           <?php elseif ($user['role'] === 'petugas'): ?>
-            <?php if (in_array($r['status'], ['menunggu_petugas', 'perlu_perbaikan'], true) && (empty($r['id_petugas']) || (int)$r['id_petugas'] === (int)$user['id_user'])): ?>
+            <?php if (in_array($r['status'], ['menunggu_petugas', 'perlu_perbaikan'], true) && (int)($r['id_petugas'] ?? 0) === (int)$user['id_user']): ?>
               <form method="post">
                 <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
                 <input type="hidden" name="action" value="take_survey">
@@ -633,7 +927,7 @@ $bannerText = [
             <?php endif; ?>
 
           <?php elseif ($user['role'] === 'petugas'): ?>
-            <?php if (in_array($r['status'], ['menunggu_petugas', 'perlu_perbaikan'], true) && (empty($r['id_petugas']) || (int)$r['id_petugas'] === (int)$user['id_user'])): ?>
+            <?php if (in_array($r['status'], ['menunggu_petugas', 'perlu_perbaikan'], true) && (int)($r['id_petugas'] ?? 0) === (int)$user['id_user']): ?>
               <form method="post">
                 <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
                 <input type="hidden" name="action" value="take_survey">
@@ -776,7 +1070,7 @@ $bannerText = [
             <?php endif; ?>
 
           <?php elseif ($user['role'] === 'petugas'): ?>
-            <?php if (in_array($r['status'], ['menunggu_petugas', 'perlu_perbaikan'], true) && (empty($r['id_petugas']) || (int)$r['id_petugas'] === (int)$user['id_user'])): ?>
+            <?php if (in_array($r['status'], ['menunggu_petugas', 'perlu_perbaikan'], true) && (int)($r['id_petugas'] ?? 0) === (int)$user['id_user']): ?>
               <form method="post">
                 <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
                 <input type="hidden" name="action" value="take_survey">
@@ -1234,7 +1528,7 @@ $rows = $historyRows;
             <?php endif; ?>
 
           <?php elseif ($user['role'] === 'petugas'): ?>
-            <?php if (in_array($r['status'], ['menunggu_petugas', 'perlu_perbaikan'], true) && (empty($r['id_petugas']) || (int)$r['id_petugas'] === (int)$user['id_user'])): ?>
+            <?php if (in_array($r['status'], ['menunggu_petugas', 'perlu_perbaikan'], true) && (int)($r['id_petugas'] ?? 0) === (int)$user['id_user']): ?>
               <form method="post">
                 <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
                 <input type="hidden" name="action" value="take_survey">
@@ -1285,15 +1579,903 @@ $rows = $historyRows;
   </section>
     <section class="content-card officer-management" id="petugas">
     <div class="section-heading"><div><p class="eyebrow">MANAJEMEN PETUGAS</p><h2>Kelola akun petugas</h2><p>Admin dapat menambah, memperbarui, dan menghapus akun petugas. Wilayah tugas mengikuti kecamatan Kepala Desa yang dipilih.</p></div></div>
-    <form method="post" class="officer-create-form">
+    <form method="post" class="officer-create-form" id="officer-create-form">
       <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>">
       <input type="hidden" name="action" value="create_officer">
-      <label>Nama petugas<input name="nama_petugas" maxlength="100" required placeholder="Nama lengkap petugas"></label>
-      <label>Username<input name="username_petugas" minlength="3" maxlength="50" pattern="[A-Za-z0-9_.-]+" required placeholder="Username login"></label>
-      <label>Password awal<input type="password" name="password_petugas" minlength="8" required placeholder="Minimal 8 karakter"></label>
-      <label>Kepala Desa / wilayah tugas<select name="id_kepala_desa" required><option value="">Pilih Kepala Desa terverifikasi</option><?php foreach ($verifiedVillages as $village): ?><option value="<?= h($village['id_user']) ?>"><?= h($village['nama_desa']) ?> · <?= h($village['kecamatan_desa']) ?>, <?= h($village['kabupaten_desa']) ?></option><?php endforeach; ?></select></label>
+
+      <label>Nama petugas
+        <input name="nama_petugas" maxlength="100" required placeholder="Nama lengkap petugas">
+      </label>
+
+      <label>Username
+        <input name="username_petugas" minlength="3" maxlength="50"
+               pattern="[A-Za-z0-9_.-]+" required placeholder="Username login">
+      </label>
+
+      <label>Password awal
+        <div class="password-field officer-password-field">
+          <input id="officer-password" type="password" name="password_petugas"
+                 minlength="8" required autocomplete="new-password"
+                 placeholder="Minimal 8 karakter">
+          <button class="password-toggle officer-password-toggle" type="button"
+                  data-password-target="officer-password"
+                  aria-label="Tampilkan password" aria-pressed="false">
+            <svg class="icon-eye" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <svg class="icon-eye-off" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+              <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/>
+            </svg>
+          </button>
+        </div>
+      </label>
+
+      <label>Konfirmasi password
+        <div class="password-field officer-password-field">
+          <input id="officer-password-confirm" type="password"
+                 name="password_petugas_confirm" minlength="8" required
+                 autocomplete="new-password" placeholder="Ulangi password">
+          <button class="password-toggle officer-password-toggle" type="button"
+                  data-password-target="officer-password-confirm"
+                  aria-label="Tampilkan password" aria-pressed="false">
+            <svg class="icon-eye" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+            <svg class="icon-eye-off" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+              <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/>
+            </svg>
+          </button>
+        </div>
+        <small class="officer-password-feedback" id="officer-password-feedback" aria-live="polite"></small>
+      </label>
+
+      <label>Kepala Desa / wilayah tugas
+        <div class="village-search" data-village-search>
+          <input
+            type="text"
+            class="village-search-input"
+            placeholder="Cari nama desa, kecamatan, atau kabupaten..."
+            autocomplete="off"
+            aria-label="Cari Kepala Desa atau wilayah tugas"
+            aria-expanded="false"
+            required
+          >
+          <input type="hidden" name="id_kepala_desa" value="">
+          <div class="village-search-results" role="listbox" hidden>
+            <?php foreach ($verifiedVillages as $village):
+              $villageLabel = trim(
+                ($village['nama_desa'] ?? '') . ' · ' .
+                ($village['kecamatan_desa'] ?? '') . ', ' .
+                ($village['kabupaten_desa'] ?? '')
+              );
+              $villageSearchText = implode(' ', [
+                $village['nama_desa'] ?? '',
+                $village['kecamatan_desa'] ?? '',
+                $village['kabupaten_desa'] ?? '',
+                $village['provinsi_desa'] ?? ''
+              ]);
+            ?>
+              <button
+                type="button"
+                class="village-search-option"
+                role="option"
+                data-value="<?= h($village['id_user']) ?>"
+                data-label="<?= h($villageLabel) ?>"
+                data-search="<?= h($villageSearchText) ?>"
+              >
+                <strong><?= h($village['nama_desa'] ?? 'Nama desa tidak tersedia') ?></strong>
+                <span>
+                  <?= h($village['kecamatan_desa'] ?? '—') ?> ·
+                  <?= h($village['kabupaten_desa'] ?? '—') ?>
+                  <?= !empty($village['provinsi_desa']) ? ' · ' . h($village['provinsi_desa']) : '' ?>
+                </span>
+              </button>
+            <?php endforeach; ?>
+            <p class="village-search-empty" hidden>Tidak ada Kepala Desa yang cocok dengan pencarian.</p>
+          </div>
+          <small class="village-search-hint">Ketik nama desa, kecamatan, kabupaten, atau provinsi untuk mencari.</small>
+          <div class="village-selected-info" hidden></div>
+        </div>
+      </label>
+
       <button class="btn primary" type="submit">Tambah petugas</button>
     </form>
+
+    <style>
+
+
+      /* Modal edit petugas: tampil mengambang di atas halaman */
+      .officer-edit-modal {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        padding: 24px;
+      }
+
+      .officer-edit-modal.is-open {
+        display: flex;
+      }
+
+      .officer-edit-modal-backdrop {
+        position: absolute;
+        inset: 0;
+        background: rgba(15, 35, 26, 0.56);
+        backdrop-filter: blur(3px);
+        -webkit-backdrop-filter: blur(3px);
+      }
+
+      .officer-edit-dialog {
+        position: relative;
+        z-index: 1;
+        width: min(100%, 680px);
+        max-height: min(88vh, 820px);
+        overflow-y: auto;
+        padding: 26px;
+        border: 1px solid #e2eae4;
+        border-radius: 20px;
+        background: #fff;
+        box-shadow: 0 24px 80px rgba(10, 35, 22, 0.25);
+        animation: officerModalIn 0.18s ease-out;
+      }
+
+      .officer-edit-dialog-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 18px;
+        margin-bottom: 22px;
+      }
+
+      .officer-edit-dialog-header .eyebrow {
+        margin: 0 0 8px;
+      }
+
+      .officer-edit-dialog-header h2 {
+        margin: 0 0 7px;
+        color: #123f2e;
+        font-size: 22px;
+      }
+
+      .officer-edit-dialog-header p:not(.eyebrow) {
+        margin: 0;
+        color: #849188;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+
+      .officer-edit-close {
+        display: grid;
+        place-items: center;
+        flex: 0 0 36px;
+        width: 36px;
+        height: 36px;
+        border: 1px solid #e3eae5;
+        border-radius: 50%;
+        background: #f7faf8;
+        color: #52645a;
+        font-size: 25px;
+        line-height: 1;
+        cursor: pointer;
+      }
+
+      .officer-edit-close:hover {
+        background: #edf5ef;
+        color: #174d37;
+      }
+
+      .officer-edit-form {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 16px;
+      }
+
+      .officer-edit-form > label {
+        min-width: 0;
+      }
+
+      .officer-edit-form .village-search,
+      .officer-edit-form .officer-edit-dialog-actions {
+        grid-column: 1 / -1;
+      }
+
+      .officer-edit-dialog-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 10px;
+        padding-top: 8px;
+        border-top: 1px solid #edf1ee;
+      }
+
+      body.officer-modal-open {
+        overflow: hidden;
+      }
+
+      @keyframes officerModalIn {
+        from { opacity: 0; transform: translateY(10px) scale(0.985); }
+        to { opacity: 1; transform: translateY(0) scale(1); }
+      }
+
+      @media (max-width: 640px) {
+        .officer-edit-modal {
+          padding: 12px;
+          align-items: flex-end;
+        }
+
+        .officer-edit-dialog {
+          width: 100%;
+          max-height: 92vh;
+          padding: 20px 16px;
+          border-radius: 18px 18px 12px 12px;
+        }
+
+        .officer-edit-form {
+          grid-template-columns: minmax(0, 1fr);
+        }
+
+        .officer-edit-form .village-search,
+        .officer-edit-form .officer-edit-dialog-actions {
+          grid-column: auto;
+        }
+
+        .officer-edit-dialog-header h2 {
+          font-size: 19px;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .officer-edit-dialog {
+          animation: none;
+        }
+      }
+
+
+      /* Modal setengah layar dan overlay seluruh viewport termasuk sidebar */
+      .officer-edit-modal{position:fixed!important;inset:0!important;z-index:100000!important;width:100vw!important;height:100vh!important;padding:24px!important;display:none;align-items:center!important;justify-content:center!important;box-sizing:border-box}
+      .officer-edit-modal.is-open{display:flex!important}
+      .officer-edit-modal-backdrop{position:fixed!important;inset:0!important;z-index:0!important;background:rgba(13,31,23,.58)!important;backdrop-filter:blur(4px)}
+      .officer-edit-dialog{position:relative!important;z-index:1!important;width:50vw!important;min-width:560px!important;max-width:760px!important;max-height:calc(100vh - 48px)!important;overflow-y:auto!important;margin:0 auto!important;padding:30px!important;border-radius:20px!important;background:#fff!important;box-sizing:border-box!important}
+      .officer-edit-form{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:17px 20px!important;width:100%!important}
+      .officer-edit-form>label,.officer-edit-form>.officer-current-password{display:block!important;width:100%!important;min-width:0!important;margin:0!important}
+      .officer-edit-form input:not([type=hidden]),.officer-edit-form select,.officer-edit-form .password-field,.officer-edit-form .village-search{width:100%!important;min-width:0!important;max-width:none!important}
+      .officer-edit-form .village-search,.officer-edit-form .officer-edit-dialog-actions{grid-column:1/-1!important}
+      .officer-field-label{display:block;margin-bottom:8px;color:#40554a;font-size:13px;font-weight:700}
+      .officer-password-status{display:flex;align-items:center;gap:9px;min-height:46px;padding:10px 12px;border:1px solid #dce9df;border-radius:10px;background:#f5faf6;color:#286342;font-size:13px;font-weight:600}
+      .officer-password-status-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:#3b9a61}
+      .officer-current-password small,.officer-edit-password-feedback{display:block;margin-top:6px;color:#87938b;font-size:11px;line-height:1.5}
+      .officer-edit-password-feedback.is-error{color:#b42318}.officer-edit-password-feedback.is-success{color:#28734b}
+      @media(max-width:900px){.officer-edit-dialog{width:min(680px,calc(100vw - 32px))!important;min-width:0!important}}
+      @media(max-width:620px){.officer-edit-modal{padding:12px!important}.officer-edit-dialog{width:calc(100vw - 24px)!important;max-width:none!important;max-height:calc(100vh - 24px)!important;padding:20px 16px!important}.officer-edit-form{grid-template-columns:minmax(0,1fr)!important}.officer-edit-form .village-search,.officer-edit-form .officer-edit-dialog-actions{grid-column:1!important}}
+
+      /* FINAL OVERRIDE: tata letak modal edit agar form memenuhi jendela */
+      .officer-edit-modal {
+        box-sizing: border-box;
+        width: 100%;
+        height: 100%;
+      }
+
+      .officer-edit-modal *,
+      .officer-edit-modal *::before,
+      .officer-edit-modal *::after {
+        box-sizing: border-box;
+      }
+
+      .officer-edit-dialog {
+        display: block !important;
+        width: min(760px, calc(100vw - 40px)) !important;
+        max-width: 760px !important;
+        min-width: 0 !important;
+        height: auto !important;
+        max-height: calc(100vh - 48px) !important;
+        margin: auto !important;
+        padding: 30px !important;
+        overflow-x: hidden !important;
+        overflow-y: auto !important;
+      }
+
+      .officer-edit-dialog-header {
+        width: 100% !important;
+        margin: 0 0 24px !important;
+      }
+
+      .officer-edit-form {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        align-items: start !important;
+        gap: 18px 20px !important;
+        width: 100% !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      .officer-edit-form > label {
+        display: block !important;
+        width: 100% !important;
+        max-width: none !important;
+        min-width: 0 !important;
+        margin: 0 !important;
+      }
+
+      .officer-edit-form > label input:not([type="hidden"]),
+      .officer-edit-form > label select,
+      .officer-edit-form .village-search,
+      .officer-edit-form .village-search-input,
+      .officer-edit-form .officer-password-field {
+        width: 100% !important;
+        max-width: none !important;
+        min-width: 0 !important;
+      }
+
+      .officer-edit-form .village-search,
+      .officer-edit-form .officer-edit-dialog-actions {
+        grid-column: 1 / -1 !important;
+      }
+
+      .officer-edit-form .village-search-results {
+        z-index: 10020 !important;
+      }
+
+      .officer-edit-dialog-actions {
+        display: flex !important;
+        justify-content: flex-end !important;
+        gap: 10px !important;
+        width: 100% !important;
+        margin-top: 4px !important;
+        padding-top: 18px !important;
+      }
+
+      @media (max-width: 640px) {
+        .officer-edit-dialog {
+          width: calc(100vw - 24px) !important;
+          max-width: none !important;
+          max-height: calc(100vh - 24px) !important;
+          padding: 22px 18px !important;
+        }
+
+        .officer-edit-form {
+          grid-template-columns: minmax(0, 1fr) !important;
+          gap: 15px !important;
+        }
+
+        .officer-edit-form .village-search,
+        .officer-edit-form .officer-edit-dialog-actions {
+          grid-column: 1 !important;
+        }
+      }
+
+      /* Searchable dropdown Kepala Desa / wilayah tugas */
+      .village-search {
+        position: relative;
+        width: 100%;
+      }
+
+      .village-search-input {
+        width: 100%;
+        box-sizing: border-box;
+        padding-right: 42px;
+        background-color: #fff;
+        cursor: text;
+      }
+
+      .village-search-input:focus {
+        outline: none;
+        border-color: #6b9b7e;
+        box-shadow: 0 0 0 3px rgba(49, 110, 76, 0.12);
+      }
+
+      .village-search-results {
+        position: absolute;
+        z-index: 30;
+        top: calc(100% + 6px);
+        left: 0;
+        right: 0;
+        max-height: 260px;
+        overflow-y: auto;
+        padding: 6px;
+        border: 1px solid #dce7df;
+        border-radius: 12px;
+        background: #fff;
+        box-shadow: 0 12px 30px rgba(20, 55, 38, 0.14);
+      }
+
+      .village-search-option {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        width: 100%;
+        padding: 10px 12px;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: #263d31;
+        text-align: left;
+        cursor: pointer;
+      }
+
+      .village-search-option:hover,
+      .village-search-option:focus-visible {
+        outline: none;
+        background: #edf5ef;
+      }
+
+      .village-search-option strong {
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .village-search-option span {
+        color: #78877e;
+        font-size: 11px;
+        line-height: 1.5;
+      }
+
+      .village-search-empty {
+        margin: 0;
+        padding: 14px 12px;
+        color: #7b8980;
+        font-size: 12px;
+        text-align: center;
+      }
+
+      .village-search-hint {
+        display: block;
+        margin-top: 6px;
+        color: #87938b;
+        font-size: 11px;
+      }
+
+      .village-selected-info {
+        margin-top: 7px;
+        padding: 8px 10px;
+        border: 1px solid #d8e9dd;
+        border-radius: 8px;
+        background: #f2f8f3;
+        color: #286342;
+        font-size: 11px;
+        line-height: 1.5;
+      }
+
+      .village-search.has-error .village-search-input {
+        border-color: #c84b4b;
+      }
+
+      @media (max-width: 640px) {
+        .village-search-results {
+          max-height: 220px;
+        }
+      }
+
+      .officer-password-field {
+        position: relative;
+        display: flex;
+        align-items: center;
+        width: 100%;
+        min-width: 0;
+      }
+
+      .officer-password-field input {
+        width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+        padding-right: 48px;
+      }
+
+      .officer-password-toggle {
+        position: absolute;
+        z-index: 2;
+        top: 50%;
+        right: 10px;
+        transform: translateY(-50%);
+        display: grid;
+        place-items: center;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: #64746a;
+        cursor: pointer;
+      }
+
+      .officer-password-toggle:hover {
+        background: #edf4ef;
+        color: #315d45;
+      }
+
+      .officer-password-toggle svg {
+        width: 19px;
+        height: 19px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.8;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+      }
+
+      .officer-password-toggle .icon-eye-off {
+        display: none;
+      }
+
+      .officer-password-toggle.is-visible .icon-eye {
+        display: none;
+      }
+
+      .officer-password-toggle.is-visible .icon-eye-off {
+        display: block;
+      }
+
+      .officer-password-feedback {
+        display: block;
+        margin-top: 5px;
+        font-size: 12px;
+      }
+
+      .officer-password-feedback.is-error {
+        color: #b42318;
+      }
+
+      .officer-password-feedback.is-success {
+        color: #28734b;
+      }
+    
+      /* Form edit memenuhi container modal tanpa card bersarang atau jarak dalam */
+      .officer-edit-dialog {
+        padding: 0 !important;
+        overflow-x: hidden !important;
+      }
+
+      .officer-edit-dialog-header {
+        padding: 30px 30px 0 !important;
+        margin: 0 !important;
+      }
+
+      .officer-edit-form {
+        width: 100% !important;
+        max-width: none !important;
+        margin: 0 !important;
+        padding: 30px !important;
+        border: 0 !important;
+        border-radius: 0 0 20px 20px !important;
+        box-shadow: none !important;
+        background: transparent !important;
+        box-sizing: border-box !important;
+      }
+
+      .officer-edit-form::before,
+      .officer-edit-form::after {
+        display: none !important;
+        content: none !important;
+      }
+
+      .officer-edit-form .officer-edit-dialog-actions {
+        margin: 4px -30px -30px !important;
+        padding: 18px 30px 24px !important;
+        width: calc(100% + 60px) !important;
+        box-sizing: border-box !important;
+        border-top: 1px solid #edf1ee !important;
+        background: #fff !important;
+      }
+
+      @media (max-width: 620px) {
+        .officer-edit-dialog-header {
+          padding: 22px 18px 0 !important;
+        }
+
+        .officer-edit-form {
+          padding: 22px 18px !important;
+        }
+
+        .officer-edit-form .officer-edit-dialog-actions {
+          margin: 4px -18px -22px !important;
+          padding: 16px 18px 20px !important;
+          width: calc(100% + 36px) !important;
+        }
+      }
+
+</style>
+
+    <script>
+      (function () {
+        let activeOfficerModal = null;
+        let lastOfficerEditTrigger = null;
+
+        function closeOfficerModal(modal) {
+          if (!modal) return;
+          modal.classList.remove('is-open');
+          modal.setAttribute('aria-hidden', 'true');
+          document.body.classList.remove('officer-modal-open');
+          if (lastOfficerEditTrigger) lastOfficerEditTrigger.focus();
+          lastOfficerEditTrigger = null;
+          activeOfficerModal = null;
+        }
+
+        function openOfficerModal(trigger) {
+          const modal = document.getElementById(trigger.dataset.modalTarget || '');
+          if (!modal) return;
+
+          if (activeOfficerModal) closeOfficerModal(activeOfficerModal);
+          // Pindahkan modal ke body agar overlay menutupi sidebar dan tidak terpotong container.
+          if (modal.parentElement !== document.body) document.body.appendChild(modal);
+          activeOfficerModal = modal;
+          lastOfficerEditTrigger = trigger;
+          modal.classList.add('is-open');
+          modal.setAttribute('aria-hidden', 'false');
+          document.body.classList.add('officer-modal-open');
+
+          // Tampilkan kembali label wilayah yang saat ini tersimpan pada akun petugas.
+          const wrapper = modal.querySelector('[data-village-search]');
+          if (wrapper) {
+            const hidden = wrapper.querySelector('input[type="hidden"][name="id_kepala_desa"]');
+            const input = wrapper.querySelector('.village-search-input');
+            const info = wrapper.querySelector('.village-selected-info');
+            const hint = wrapper.querySelector('.village-search-hint');
+            if (hidden && input && hidden.value) {
+              const option = wrapper.querySelector(
+                '.village-search-option[data-value="' + CSS.escape(hidden.value) + '"]'
+              );
+              if (option) input.value = option.dataset.label || input.value;
+              if (info) {
+                info.textContent = 'Wilayah saat ini: ' + input.value;
+                info.hidden = false;
+              }
+              if (hint) hint.hidden = true;
+            }
+          }
+
+          const firstInput = modal.querySelector('input:not([type="hidden"])');
+          if (firstInput) window.setTimeout(() => firstInput.focus(), 40);
+        }
+
+        function closeSearch(wrapper) {
+          const results = wrapper.querySelector('.village-search-results');
+          const input = wrapper.querySelector('.village-search-input');
+          if (results) results.hidden = true;
+          if (input) input.setAttribute('aria-expanded', 'false');
+        }
+
+        function filterSearch(wrapper) {
+          const input = wrapper.querySelector('.village-search-input');
+          const results = wrapper.querySelector('.village-search-results');
+          const empty = wrapper.querySelector('.village-search-empty');
+          if (!input || !results) return;
+
+          const keyword = input.value.trim().toLocaleLowerCase('id');
+          const options = Array.from(wrapper.querySelectorAll('.village-search-option'));
+          let count = 0;
+
+          options.forEach(function (option) {
+            const haystack = ((option.dataset.search || '') + ' ' +
+              (option.dataset.label || '')).toLocaleLowerCase('id');
+            const visible = keyword === '' || haystack.includes(keyword);
+            option.hidden = !visible;
+            if (visible) count++;
+          });
+
+          if (empty) empty.hidden = count !== 0;
+          results.hidden = false;
+          input.setAttribute('aria-expanded', 'true');
+        }
+
+        // Delegasi event: elemen modal berada setelah script di dalam tabel,
+        // sehingga listener tetap bekerja walaupun markup dibuat setelah script.
+        document.addEventListener('click', function (event) {
+          const editTrigger = event.target.closest('.officer-edit-open');
+          if (editTrigger) {
+            event.preventDefault();
+            openOfficerModal(editTrigger);
+            return;
+          }
+
+          const closeControl = event.target.closest('[data-modal-close]');
+          if (closeControl) {
+            closeOfficerModal(closeControl.closest('.officer-edit-modal'));
+            return;
+          }
+
+          const passwordToggle = event.target.closest('.officer-password-toggle');
+          if (passwordToggle) {
+            const input = document.getElementById(passwordToggle.dataset.passwordTarget || '');
+            if (!input) return;
+            const visible = input.type === 'password';
+            input.type = visible ? 'text' : 'password';
+            passwordToggle.classList.toggle('is-visible', visible);
+            passwordToggle.setAttribute(
+              'aria-label',
+              visible ? 'Sembunyikan password' : 'Tampilkan password'
+            );
+            passwordToggle.setAttribute('aria-pressed', visible ? 'true' : 'false');
+            return;
+          }
+
+          const option = event.target.closest('.village-search-option');
+          if (option) {
+            const wrapper = option.closest('[data-village-search]');
+            if (!wrapper) return;
+            const input = wrapper.querySelector('.village-search-input');
+            const hidden = wrapper.querySelector('input[type="hidden"][name="id_kepala_desa"]');
+            const info = wrapper.querySelector('.village-selected-info');
+            const hint = wrapper.querySelector('.village-search-hint');
+
+            if (hidden) hidden.value = option.dataset.value || '';
+            if (input) {
+              input.value = option.dataset.label || option.textContent.trim();
+              input.setCustomValidity('');
+              input.setAttribute('aria-expanded', 'false');
+            }
+            wrapper.classList.remove('has-error');
+            if (info) {
+              info.textContent = 'Wilayah terpilih: ' + (input ? input.value : '');
+              info.hidden = false;
+            }
+            if (hint) hint.hidden = true;
+            closeSearch(wrapper);
+            return;
+          }
+
+          // Klik di luar dropdown menutup daftar hasil, tetapi tidak mengubah pilihan.
+          if (!event.target.closest('[data-village-search]')) {
+            document.querySelectorAll('[data-village-search]').forEach(closeSearch);
+          }
+        });
+
+        document.addEventListener('focusin', function (event) {
+          const input = event.target.closest('.village-search-input');
+          if (input) filterSearch(input.closest('[data-village-search]'));
+        });
+
+        document.addEventListener('input', function (event) {
+          if (event.target.matches('.village-search-input')) {
+            const wrapper = event.target.closest('[data-village-search]');
+            const hidden = wrapper.querySelector('input[type="hidden"][name="id_kepala_desa"]');
+            const info = wrapper.querySelector('.village-selected-info');
+            const hint = wrapper.querySelector('.village-search-hint');
+            if (hidden) hidden.value = '';
+            if (info) info.hidden = true;
+            if (hint) hint.hidden = false;
+            filterSearch(wrapper);
+          }
+
+          if (event.target.id === 'officer-password' ||
+              event.target.id === 'officer-password-confirm') {
+            const password = document.getElementById('officer-password');
+            const confirmation = document.getElementById('officer-password-confirm');
+            const feedback = document.getElementById('officer-password-feedback');
+            if (!password || !confirmation || !feedback) return;
+
+            const matches = confirmation.value === '' ||
+              password.value === confirmation.value;
+            confirmation.setCustomValidity(matches ? '' : 'Konfirmasi password tidak sama.');
+
+            if (confirmation.value === '') {
+              feedback.textContent = '';
+              feedback.className = 'officer-password-feedback';
+            } else {
+              feedback.textContent = matches
+                ? 'Password sudah sesuai.'
+                : 'Konfirmasi password belum sama.';
+              feedback.className = matches
+                ? 'officer-password-feedback is-success'
+                : 'officer-password-feedback is-error';
+            }
+          }
+        });
+
+        document.querySelectorAll('.officer-edit-form').forEach(function (form) {
+          const newPassword = form.querySelector('input[name="password_petugas"]');
+          const confirmPassword = form.querySelector('input[name="password_petugas_confirm"]');
+          const feedback = form.querySelector('.officer-edit-password-feedback');
+          if (!newPassword || !confirmPassword) return;
+
+          function validateNewPassword() {
+            let message = '';
+            if (newPassword.value || confirmPassword.value) {
+              if (newPassword.value.length < 8) message = 'Password baru minimal 8 karakter.';
+              else if (newPassword.value !== confirmPassword.value) message = 'Konfirmasi password baru belum sama.';
+            }
+            confirmPassword.setCustomValidity(message);
+            if (feedback) {
+              feedback.textContent = message || (newPassword.value ? 'Konfirmasi password sesuai.' : '');
+              feedback.className = 'officer-edit-password-feedback ' + (message ? 'is-error' : (newPassword.value ? 'is-success' : ''));
+            }
+            return !message;
+          }
+          newPassword.addEventListener('input', validateNewPassword);
+          confirmPassword.addEventListener('input', validateNewPassword);
+          form.addEventListener('submit', function (event) {
+            if (!validateNewPassword()) {
+              event.preventDefault();
+              confirmPassword.reportValidity();
+              confirmPassword.focus();
+            }
+          });
+        });
+
+        document.addEventListener('keydown', function (event) {
+          if (event.target.matches('.village-search-input')) {
+            const wrapper = event.target.closest('[data-village-search]');
+            const results = wrapper.querySelector('.village-search-results');
+            if (event.key === 'Escape') {
+              closeSearch(wrapper);
+            } else if (event.key === 'Enter' && results && !results.hidden) {
+              const first = Array.from(wrapper.querySelectorAll('.village-search-option'))
+                .find(option => !option.hidden);
+              if (first) {
+                event.preventDefault();
+                first.click();
+              }
+            }
+          }
+
+          if (!activeOfficerModal) return;
+          if (event.key === 'Escape') {
+            closeOfficerModal(activeOfficerModal);
+            return;
+          }
+
+          if (event.key === 'Tab') {
+            const focusable = Array.from(activeOfficerModal.querySelectorAll(
+              'button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href]'
+            )).filter(element => element.offsetParent !== null);
+            if (!focusable.length) return;
+
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+              event.preventDefault();
+              last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+              event.preventDefault();
+              first.focus();
+            }
+          }
+        });
+
+        document.addEventListener('submit', function (event) {
+          const form = event.target;
+
+          // Pastikan pilihan Kepala Desa benar-benar dipilih dari daftar.
+          const wrappers = Array.from(form.querySelectorAll('[data-village-search]'));
+          for (const wrapper of wrappers) {
+            const hidden = wrapper.querySelector('input[type="hidden"][name="id_kepala_desa"]');
+            const input = wrapper.querySelector('.village-search-input');
+            if (hidden && !hidden.value) {
+              event.preventDefault();
+              wrapper.classList.add('has-error');
+              if (input) {
+                input.setCustomValidity('Pilih Kepala Desa dari hasil pencarian.');
+                input.reportValidity();
+                input.focus();
+              }
+              return;
+            }
+            if (input) input.setCustomValidity('');
+          }
+
+          if (form.id === 'officer-create-form') {
+            const password = document.getElementById('officer-password');
+            const confirmation = document.getElementById('officer-password-confirm');
+            if (password && confirmation && password.value !== confirmation.value) {
+              event.preventDefault();
+              confirmation.setCustomValidity('Konfirmasi password tidak sama.');
+              confirmation.reportValidity();
+              confirmation.focus();
+            }
+          }
+        });
+
+      })();
+    </script>
     <div class="table-wrap"><table><thead><tr><th>Petugas</th><th>Username</th><th>Kecamatan</th><th>Kepala Desa</th><th>Perbarui data</th><th>Hapus</th></tr></thead><tbody>
       <?php if (!$officers): ?><tr><td colspan="6" class="empty">Belum ada akun petugas.</td></tr><?php endif; ?>
       <?php foreach ($officers as $officer): ?><tr>
@@ -1302,16 +2484,122 @@ $rows = $historyRows;
         <td><?= h($officer['kecamatan_desa'] ?? '—') ?><small class="cell-sub"><?= h($officer['kabupaten_desa'] ?? '') ?></small></td>
         <td><?= h($officer['nama_kepala_desa'] ?? '—') ?></td>
         <td>
-          <details class="officer-edit-details"><summary class="btn tiny secondary">Edit</summary>
+          <button
+            class="btn tiny secondary officer-edit-open"
+            type="button"
+            data-modal-target="officer-edit-modal-<?= h($officer['id_user']) ?>"
+            aria-haspopup="dialog"
+          >Edit</button>
+
+          <div
+            class="officer-edit-modal"
+            id="officer-edit-modal-<?= h($officer['id_user']) ?>"
+            aria-hidden="true"
+          >
+            <div class="officer-edit-modal-backdrop" data-modal-close></div>
+            <section class="officer-edit-dialog" role="dialog" aria-modal="true"
+                     aria-labelledby="officer-edit-title-<?= h($officer['id_user']) ?>">
+              <header class="officer-edit-dialog-header">
+                <div>
+                  <p class="eyebrow">MANAJEMEN PETUGAS</p>
+                  <h2 id="officer-edit-title-<?= h($officer['id_user']) ?>">Edit akun petugas</h2>
+                  <p>Perbarui informasi akun dan wilayah tugas petugas.</p>
+                </div>
+                <button type="button" class="officer-edit-close" aria-label="Tutup jendela" data-modal-close>&times;</button>
+              </header>
+
             <form method="post" class="officer-edit-form">
               <input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="action" value="update_officer"><input type="hidden" name="id_petugas" value="<?= h($officer['id_user']) ?>">
               <label>Nama<input name="nama_petugas" value="<?= h($officer['nama']) ?>" maxlength="100" required></label>
               <label>Username<input name="username_petugas" value="<?= h($officer['username']) ?>" maxlength="50" pattern="[A-Za-z0-9_.-]+" required></label>
-              <label>Ganti password (opsional)<input type="password" name="password_petugas" minlength="8" placeholder="Kosongkan jika tidak diubah"></label>
-              <label>Kepala Desa<select name="id_kepala_desa" required><?php foreach ($verifiedVillages as $village): ?><option value="<?= h($village['id_user']) ?>" <?= (int)$officer['id_kepala_desa']===(int)$village['id_user']?'selected':'' ?>><?= h($village['nama_desa']) ?> · <?= h($village['kecamatan_desa']) ?></option><?php endforeach; ?></select></label>
-              <button class="btn tiny primary" type="submit">Simpan perubahan</button>
+              <label>Password baru (opsional)
+                <div class="password-field officer-password-field">
+                  <input id="officer-edit-password-<?= h($officer['id_user']) ?>" type="password" name="password_petugas" minlength="8" autocomplete="new-password" placeholder="Kosongkan jika tidak ingin mengganti">
+                  <button class="password-toggle officer-password-toggle" type="button" data-password-target="officer-edit-password-<?= h($officer['id_user']) ?>" aria-label="Tampilkan password" aria-pressed="false">
+                    <svg class="icon-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg class="icon-eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/></svg>
+                  </button>
+                </div>
+              </label>
+
+              <label>Konfirmasi password baru
+                <div class="password-field officer-password-field">
+                  <input id="officer-edit-password-confirm-<?= h($officer['id_user']) ?>" type="password" name="password_petugas_confirm" minlength="8" autocomplete="new-password" placeholder="Ulangi password baru">
+                  <button class="password-toggle officer-password-toggle" type="button" data-password-target="officer-edit-password-confirm-<?= h($officer['id_user']) ?>" aria-label="Tampilkan password" aria-pressed="false">
+                    <svg class="icon-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <svg class="icon-eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/></svg>
+                  </button>
+                </div>
+                <small class="officer-edit-password-feedback" aria-live="polite"></small>
+              </label>
+
+              <label>Kepala Desa / wilayah tugas
+                <div class="village-search" data-village-search>
+                  <input
+                    type="text"
+                    class="village-search-input"
+                    placeholder="Cari nama desa, kecamatan, atau kabupaten..."
+                    autocomplete="off"
+                    aria-label="Cari Kepala Desa atau wilayah tugas"
+                    aria-expanded="false"
+                    value="<?php
+                      $currentVillage = null;
+                      foreach ($verifiedVillages as $candidate) {
+                        if ((int)$officer['id_kepala_desa'] === (int)$candidate['id_user']) {
+                          $currentVillage = $candidate;
+                          break;
+                        }
+                      }
+                      echo $currentVillage
+                        ? h(trim(($currentVillage['nama_desa'] ?? '') . ' · ' . ($currentVillage['kecamatan_desa'] ?? '') . ', ' . ($currentVillage['kabupaten_desa'] ?? '')))
+                        : '';
+                    ?>"
+                    required
+                  >
+                  <input type="hidden" name="id_kepala_desa" value="<?= h($officer['id_kepala_desa']) ?>">
+                  <div class="village-search-results" role="listbox" hidden>
+                    <?php foreach ($verifiedVillages as $village):
+                      $villageLabel = trim(
+                        ($village['nama_desa'] ?? '') . ' · ' .
+                        ($village['kecamatan_desa'] ?? '') . ', ' .
+                        ($village['kabupaten_desa'] ?? '')
+                      );
+                      $villageSearchText = implode(' ', [
+                        $village['nama_desa'] ?? '',
+                        $village['kecamatan_desa'] ?? '',
+                        $village['kabupaten_desa'] ?? '',
+                        $village['provinsi_desa'] ?? ''
+                      ]);
+                    ?>
+                      <button
+                        type="button"
+                        class="village-search-option"
+                        role="option"
+                        data-value="<?= h($village['id_user']) ?>"
+                        data-label="<?= h($villageLabel) ?>"
+                        data-search="<?= h($villageSearchText) ?>"
+                      >
+                        <strong><?= h($village['nama_desa'] ?? 'Nama desa tidak tersedia') ?></strong>
+                        <span>
+                          <?= h($village['kecamatan_desa'] ?? '—') ?> ·
+                          <?= h($village['kabupaten_desa'] ?? '—') ?>
+                          <?= !empty($village['provinsi_desa']) ? ' · ' . h($village['provinsi_desa']) : '' ?>
+                        </span>
+                      </button>
+                    <?php endforeach; ?>
+                    <p class="village-search-empty" hidden>Tidak ada Kepala Desa yang cocok dengan pencarian.</p>
+                  </div>
+                  <small class="village-search-hint">Ketik nama desa, kecamatan, kabupaten, atau provinsi untuk mencari.</small>
+                  <div class="village-selected-info" hidden></div>
+                </div>
+              </label>
+              <div class="officer-edit-dialog-actions">
+                <button class="btn secondary" type="button" data-modal-close>Batal</button>
+                <button class="btn primary" type="submit">Simpan perubahan</button>
+              </div>
             </form>
-          </details>
+            </section>
+          </div>
         </td>
         <td><form method="post" onsubmit="return confirm('Hapus akun petugas ini?')" ><input type="hidden" name="csrf" value="<?= h($_SESSION['csrf']) ?>"><input type="hidden" name="action" value="delete_officer"><input type="hidden" name="id_petugas" value="<?= h($officer['id_user']) ?>"><button class="btn tiny danger-outline" type="submit">Hapus</button></form></td>
       </tr><?php endforeach; ?>

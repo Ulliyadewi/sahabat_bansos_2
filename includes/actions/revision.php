@@ -1,11 +1,106 @@
 <?php
 /** Fitur revisi: akun petugas, penugasan Admin, dan dokumen permohonan. */
 
+/**
+ * Membaca kredensial Storage dari config.php.
+ * config.php mendefinisikan konstanta; getenv() hanya fallback deployment.
+ */
+if (!function_exists('sahabat_bansos_storage_credentials')) {
+    function sahabat_bansos_storage_credentials(): array
+    {
+        $baseUrl = defined('SUPABASE_URL')
+            ? (string) constant('SUPABASE_URL')
+            : (string) (getenv('SUPABASE_URL') ?: '');
+
+        $serviceKey = defined('SUPABASE_SERVICE_ROLE_KEY')
+            ? (string) constant('SUPABASE_SERVICE_ROLE_KEY')
+            : (string) (getenv('SUPABASE_SERVICE_ROLE_KEY') ?: '');
+
+        $baseUrl = rtrim(trim($baseUrl), '/');
+        $serviceKey = trim($serviceKey);
+
+        if ($baseUrl === '' || $serviceKey === '') {
+            throw new RuntimeException(
+                'Unggah dokumen belum dikonfigurasi. Pastikan config.php memuat config.local.php dan kedua konstanta Supabase Storage terisi.'
+            );
+        }
+
+        if (!filter_var($baseUrl, FILTER_VALIDATE_URL) || !preg_match('~^https://~i', $baseUrl)) {
+            throw new RuntimeException('SUPABASE_URL tidak valid. Gunakan URL project https://....supabase.co.');
+        }
+
+        if (!function_exists('curl_init')) {
+            throw new RuntimeException('Ekstensi PHP cURL belum aktif pada server.');
+        }
+
+        return [$baseUrl, $serviceKey];
+    }
+}
+
+/** Mengunggah bytes ke bucket privat Supabase Storage. */
+if (!function_exists('sahabat_bansos_storage_upload')) {
+    function sahabat_bansos_storage_upload(string $bucket, string $path, string $bytes, string $mime): void
+    {
+        [$baseUrl, $serviceKey] = sahabat_bansos_storage_credentials();
+        $encodedPath = implode('/', array_map('rawurlencode', explode('/', ltrim($path, '/'))));
+        $endpoint = $baseUrl . '/storage/v1/object/' . rawurlencode($bucket) . '/' . $encodedPath;
+
+        $ch = curl_init($endpoint);
+        curl_setopt_array($ch, [
+            CURLOPT_POST => true,
+            CURLOPT_POSTFIELDS => $bytes,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HTTPHEADER => [
+                'Authorization: Bearer ' . $serviceKey,
+                'apikey: ' . $serviceKey,
+                'Content-Type: ' . $mime,
+                'x-upsert: false',
+            ],
+            CURLOPT_CONNECTTIMEOUT => 15,
+            CURLOPT_TIMEOUT => 60,
+        ]);
+
+        $response = curl_exec($ch);
+        $httpCode = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $curlError = curl_error($ch);
+        curl_close($ch);
+
+        if ($response === false || $httpCode < 200 || $httpCode >= 300) {
+            $detail = $response !== false ? trim((string) $response) : $curlError;
+            throw new RuntimeException(
+                'Supabase Storage menolak unggahan (HTTP ' . $httpCode . '). ' .
+                ($detail !== '' ? $detail : 'Periksa bucket dokumen-permohonan.')
+            );
+        }
+    }
+}
+
+/** Menghapus objek jika penyimpanan metadata database gagal. */
+if (!function_exists('sahabat_bansos_storage_delete')) {
+    function sahabat_bansos_storage_delete(string $bucket, string $path): void
+    {
+        [$baseUrl, $serviceKey] = sahabat_bansos_storage_credentials();
+        $encodedPath = implode('/', array_map('rawurlencode', explode('/', ltrim($path, '/'))));
+        $endpoint = $baseUrl . '/storage/v1/object/' . rawurlencode($bucket) . '/' . $encodedPath;
+        $ch = curl_init($endpoint);
+        curl_setopt_array($ch, [
+            CURLOPT_CUSTOMREQUEST => 'DELETE',
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_HTTPHEADER => [
+                'Authorization: Bearer ' . $serviceKey,
+                'apikey: ' . $serviceKey,
+            ],
+            CURLOPT_CONNECTTIMEOUT => 10,
+            CURLOPT_TIMEOUT => 20,
+        ]);
+        curl_exec($ch);
+        curl_close($ch);
+    }
+}
+
 /** Simpan dokumen pendukung pendaftaran Kepala Desa pada bucket privat. */
 function upload_village_registration_files(PDO $pdo, int $userId, array $files): void {
-    $baseUrl = rtrim((string)(getenv('SUPABASE_URL') ?: ''), '/');
-    $serviceKey = (string)(getenv('SUPABASE_SERVICE_ROLE_KEY') ?: '');
-    if ($baseUrl === '' || $serviceKey === '') throw new RuntimeException('Unggah dokumen belum dikonfigurasi pada server.');
+    [$baseUrl, $serviceKey] = sahabat_bansos_storage_credentials();
     $names = $files['name'] ?? [];
     $validNames = array_filter($names, static fn($name) => trim((string)$name) !== '');
     if (count($validNames) > 5) throw new RuntimeException('Maksimal 5 dokumen pendaftaran dapat diunggah.');
@@ -22,13 +117,7 @@ function upload_village_registration_files(PDO $pdo, int $userId, array $files):
         $path = 'registrasi-kepala-desa/' . $userId . '/' . bin2hex(random_bytes(12)) . '.' . $allowed[$mime];
         $bytes = file_get_contents($tmp);
         if ($bytes === false) throw new RuntimeException('Berkas pendaftaran tidak dapat dibaca.');
-        $ch = curl_init($baseUrl . '/storage/v1/object/dokumen-permohonan/' . $path);
-        curl_setopt_array($ch, [CURLOPT_POST=>true, CURLOPT_POSTFIELDS=>$bytes, CURLOPT_RETURNTRANSFER=>true, CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$serviceKey, 'apikey: '.$serviceKey, 'Content-Type: '.$mime, 'x-upsert: false'], CURLOPT_TIMEOUT=>45]);
-        $response = curl_exec($ch);
-        $http = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
-        $error = curl_error($ch);
-        curl_close($ch);
-        if ($response === false || $http < 200 || $http >= 300) throw new RuntimeException('Supabase Storage menolak dokumen pendaftaran (HTTP '.$http.'). '.$error);
+        sahabat_bansos_storage_upload('dokumen-permohonan', $path, $bytes, $mime);
         $q = $pdo->prepare('INSERT INTO dokumen_registrasi_kepala_desa (id_user,nama_asli,storage_bucket,storage_path,mime_type,ukuran_bytes) VALUES (?,?,?,?,?,?)');
         $q->execute([$userId, $original, 'dokumen-permohonan', $path, $mime, $size]);
     }
@@ -51,7 +140,7 @@ function action_create_officer(PDO $pdo, array $u, int $appId): void {
     $q=$pdo->prepare("INSERT INTO users (nama,username,password_hash,role,jenis_akun,status_verifikasi,id_kepala_desa,nama_desa,kecamatan_desa,kabupaten_desa,provinsi_desa) VALUES (?,?,?,'petugas','warga','terverifikasi',?,?,?,?,?)");
     $q->execute([$name,$username,password_hash($password,PASSWORD_DEFAULT),$headId,$village['nama_desa'],$village['kecamatan_desa'],$village['kabupaten_desa'],$village['provinsi_desa']]);
     flash('Akun petugas berhasil dibuat dan dikaitkan dengan desa '.$village['nama_desa'].'.');
-    redirect_to('officers');
+    redirect_to('dashboard');
 }
 
 function action_assign_officer(PDO $pdo, array $u, int $appId): void {
@@ -75,9 +164,9 @@ function action_assign_officer(PDO $pdo, array $u, int $appId): void {
                           WHERE u.id_user=? AND u.role='petugas'");
         $q->execute([$officerId]); $officer=$q->fetch();
         if (!$officer) throw new RuntimeException('Petugas tidak terhubung dengan akun Kepala Desa terverifikasi.');
-        $sameDistrict = normalize_region_name($app['kecamatan']) === normalize_region_name($officer['kecamatan_desa'])
-            && normalize_region_name($app['kabupaten_kota']) === normalize_region_name($officer['kabupaten_desa'])
-            && normalize_region_name($app['provinsi']) === normalize_region_name($officer['provinsi_desa']);
+        $sameDistrict = mb_strtolower(trim((string)$app['kecamatan'])) === mb_strtolower(trim((string)$officer['kecamatan_desa']))
+            && mb_strtolower(trim((string)$app['kabupaten_kota'])) === mb_strtolower(trim((string)$officer['kabupaten_desa']))
+            && mb_strtolower(trim((string)$app['provinsi'])) === mb_strtolower(trim((string)$officer['provinsi_desa']));
         if (!$sameDistrict) throw new RuntimeException('Penugasan ditolak: petugas hanya dapat menerima permohonan dari kecamatan yang sama dalam kabupaten/kota dan provinsi yang sama.');
         $up=$pdo->prepare("UPDATE permohonan SET id_petugas=?,id_admin_penugas=?,tanggal_penugasan=NOW(),status='menunggu_petugas' WHERE id_permohonan=?");
         $up->execute([$officerId,(int)$u['id_user'],$appId]);
@@ -90,9 +179,7 @@ function action_assign_officer(PDO $pdo, array $u, int $appId): void {
 
 function upload_application_files(PDO $pdo, int $applicationId, int $userId): void {
     if (empty($_FILES['dokumen_pendukung']) || !is_array($_FILES['dokumen_pendukung']['name'] ?? null)) return;
-    $baseUrl=rtrim((string)(getenv('SUPABASE_URL') ?: ''),'/');
-    $serviceKey=(string)(getenv('SUPABASE_SERVICE_ROLE_KEY') ?: '');
-    if ($baseUrl==='' || $serviceKey==='') throw new RuntimeException('Unggah dokumen belum dikonfigurasi. Admin perlu mengisi SUPABASE_URL dan SUPABASE_SERVICE_ROLE_KEY pada server.');
+    [$baseUrl, $serviceKey] = sahabat_bansos_storage_credentials();
     $bucket='dokumen-permohonan';
     $files=$_FILES['dokumen_pendukung']; $count=count($files['name']);
     if ($count>5) throw new RuntimeException('Maksimal 5 dokumen dapat diunggah.');
@@ -107,19 +194,11 @@ function upload_application_files(PDO $pdo, int $applicationId, int $userId): vo
         $safe=preg_replace('/[^A-Za-z0-9._-]/','_', $original) ?: 'dokumen';
         $path=$applicationId.'/'.$userId.'/'.bin2hex(random_bytes(12)).'.'.$allowed[$mime];
         $bytes=file_get_contents($tmp); if($bytes===false) throw new RuntimeException('Berkas tidak dapat dibaca.');
-        $ch=curl_init($baseUrl.'/storage/v1/object/'.$bucket.'/'.$path);
-        curl_setopt_array($ch,[CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>$bytes,CURLOPT_RETURNTRANSFER=>true,CURLOPT_HTTPHEADER=>['Authorization: Bearer '.$serviceKey,'apikey: '.$serviceKey,'Content-Type: '.$mime,'x-upsert: false'],CURLOPT_TIMEOUT=>45]);
-        $response=curl_exec($ch); $http=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE); $err=curl_error($ch); curl_close($ch);
-        if($response===false || $http<200 || $http>=300) throw new RuntimeException('Supabase Storage menolak unggahan dokumen (HTTP '.$http.'). '.($err?:'Periksa bucket privat dokumen-permohonan.'));
+        sahabat_bansos_storage_upload($bucket, $path, $bytes, $mime);
         $q=$pdo->prepare('INSERT INTO dokumen_permohonan (id_permohonan,nama_asli,nama_file,storage_bucket,storage_path,mime_type,ukuran_bytes,diunggah_oleh) VALUES (?,?,?,?,?,?,?,?)');
         $q->execute([$applicationId,$original,$safe,$bucket,$path,$mime,$size,$userId]);
     }
 }
-
-function fetch_officers_for_admin(PDO $pdo): array {
-    return $pdo->query("SELECT u.id_user,u.nama,u.username,u.id_kepala_desa,u.nama_desa,u.kecamatan_desa,u.kabupaten_desa, h.nama AS nama_kepala_desa FROM users u LEFT JOIN users h ON h.id_user=u.id_kepala_desa WHERE u.role='petugas' ORDER BY u.nama")->fetchAll();
-}
-
 
 /** CRUD petugas: perubahan akun dilakukan Admin/Pakar. */
 function action_update_officer(PDO $pdo, array $u, int $appId): void {
@@ -173,7 +252,7 @@ function action_update_officer(PDO $pdo, array $u, int $appId): void {
         if (!$exists->fetchColumn()) throw new RuntimeException('Akun petugas tidak ditemukan.');
     }
     flash('Data petugas berhasil diperbarui.');
-    redirect_to('officers');
+    redirect_to('dashboard');
 }
 
 function action_delete_officer(PDO $pdo, array $u, int $appId): void {
@@ -187,5 +266,5 @@ function action_delete_officer(PDO $pdo, array $u, int $appId): void {
     $q->execute([$id]);
     if ($q->rowCount() !== 1) throw new RuntimeException('Akun petugas tidak ditemukan.');
     flash('Akun petugas berhasil dihapus.');
-    redirect_to('officers');
+    redirect_to('dashboard');
 }

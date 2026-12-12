@@ -1,46 +1,73 @@
 <?php
 /**
  * index.php — pintu masuk aplikasi (front controller).
- * Hanya merangkai bagian-bagian: config → helper → aksi POST → data halaman → tampilan.
+ * Urutan pemuatan: config → constants/helpers → repository →
+ * fungsi survei/skor → mesin inference → page data → actions → view.
  */
+
 $requestStartedAt = microtime(true);
+
+// Seluruh waktu aplikasi ditampilkan dan dicatat menggunakan WIB.
+date_default_timezone_set('Asia/Jakarta');
+
 session_start();
 
+// 1. Koneksi database.
 $databaseStartedAt = microtime(true);
 require __DIR__ . '/config.php';
+
+// NOW()/CURRENT_TIMESTAMP PostgreSQL mengikuti zona waktu sesi koneksi.
+// Ini menjaga waktu insert/update baru tetap sesuai WIB (UTC+7).
+if (isset($pdo) && $pdo instanceof PDO) {
+    $pdo->exec("SET TIME ZONE 'Asia/Jakarta'");
+}
+
 $databaseConnectedAt = microtime(true);
-require __DIR__ . '/includes/helpers.php';
-require __DIR__ . '/includes/repository.php';
-require __DIR__ . '/includes/constants.php';
-require_once __DIR__ . '/includes/inference.php';
+
+// 2. Konfigurasi dan helper umum.
+require_once __DIR__ . '/includes/constants.php';
+require_once __DIR__ . '/includes/helpers.php';
+
+// 3. Repository dimuat sebelum page_data dan fungsi analisis.
+require_once __DIR__ . '/includes/repository.php';
+
+// 4. Fungsi pemetaan jawaban survei, perhitungan skor, dan prioritas.
+//    priority_assistance_status() dan priority_explanation() didefinisikan di sini.
 require_once __DIR__ . '/includes/survey_facts.php';
 
+// 5. Mesin Forward Chaining.
+//    run_inference() didefinisikan di sini.
+require_once __DIR__ . '/includes/inference.php';
+
+// 6. Data halaman.
+require_once __DIR__ . '/includes/page_data.php';
+
+// 7. CSRF token.
 if (empty($_SESSION['csrf'])) {
     $_SESSION['csrf'] = bin2hex(random_bytes(32));
 }
 
-// 1) Proses form (POST)
+// 8. Proses request POST.
 $loginError = '';
 if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
     require __DIR__ . '/includes/actions.php';
     $loginError = handle_post_request($pdo);
 }
 
-// 2) Siapkan data halaman
+// 9. Siapkan data halaman.
 $pageDataStartedAt = microtime(true);
 require __DIR__ . '/includes/page_data.php';
 $pageDataFinishedAt = microtime(true);
 
-// 3) Tampilkan
-// app.php hanya menyatukan lapisan tampilan; pemrosesan request tetap dilakukan di atas.
+// 10. Tampilkan halaman.
 $renderStartedAt = microtime(true);
 require __DIR__ . '/views/app.php';
 $renderFinishedAt = microtime(true);
 
-// Catat durasi server di Railway Logs tanpa menyimpan data pribadi pengguna.
+// 11. Catat performa server.
 error_log(sprintf(
     '[PERFORMANCE] page=%s role=%s db_connect=%.3fs page_data=%.3fs render=%.3fs total=%.3fs',
-    preg_replace('/[^a-z_]/i', '', (string)$page),
+    preg_replace('/[^a-z_]/i', '', (string)($page ?? '')),
     preg_replace('/[^a-z_]/i', '', (string)($user['role'] ?? 'guest')),
     $databaseConnectedAt - $databaseStartedAt,
     $pageDataFinishedAt - $pageDataStartedAt,
