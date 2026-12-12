@@ -234,13 +234,12 @@ $cssFiles = ['base', 'buttons', 'forms', 'login', 'landing', 'layout', 'dashboar
             <select id="reg-desa" name="nama_desa" disabled><option value="">Pilih kecamatan terlebih dahulu</option></select>
           </label>
           <p id="reg-wilayah-status" class="tiny muted-text" role="status" aria-live="polite">Data wilayah akan dimuat saat memilih akun Kepala Desa.</p>
-          <button id="reg-wilayah-retry" class="btn secondary tiny" type="button" hidden>Coba Lagi</button>
-          <label>Nomor identitas / SK kepala desa<input name="nomor_identitas_desa" maxlength="100" placeholder="Nomor SK atau identitas jabatan"></label>
+          <label class="field-wide">Nomor identitas / SK kepala desa<input name="nomor_identitas_desa" maxlength="100" placeholder="Nomor SK atau identitas jabatan"></label>
           <label>Dokumen identitas / SK Kepala Desa (PDF/JPG/PNG, maksimal 5 file, 5 MB per file)<input type="file" name="dokumen_kepala_desa[]" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" multiple></label>
         </div>
         <label>Username<input name="username" minlength="3" maxlength="50" pattern="[A-Za-z0-9_.-]+" autocomplete="username" required placeholder="Buat username"></label>
-        <label>Password<input name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="Minimal 8 karakter"></label>
-        <label>Ulangi password<input name="password_confirm" type="password" minlength="8" autocomplete="new-password" required placeholder="Ulangi password"></label>
+        <label>Password<div class="password-field"><input id="register-password" name="password" type="password" minlength="8" autocomplete="new-password" required placeholder="Minimal 8 karakter"><button class="password-toggle" type="button" data-password-target="register-password" aria-label="Tampilkan password" aria-pressed="false"><svg class="icon-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="icon-eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/></svg></button></div></label>
+        <label>Ulangi password<div class="password-field"><input id="register-password-confirm" name="password_confirm" type="password" minlength="8" autocomplete="new-password" required placeholder="Ulangi password"><button class="password-toggle" type="button" data-password-target="register-password-confirm" aria-label="Tampilkan password" aria-pressed="false"><svg class="icon-eye" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg><svg class="icon-eye-off" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8"/><path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a17 17 0 0 1-3.1 3.8M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7a10 10 0 0 0 4-.8"/></svg></button></div></label>
         <button class="btn primary full" type="submit">Buat akun <span>→</span></button>
       </form>
       <script>
@@ -253,7 +252,6 @@ $cssFiles = ['base', 'buttons', 'forms', 'login', 'landing', 'layout', 'dashboar
           const district=document.getElementById('reg-kecamatan');
           const village=document.getElementById('reg-desa');
           const status=document.getElementById('reg-wilayah-status');
-          const retry=document.getElementById('reg-wilayah-retry');
           const selects=[province,regency,district,village];
           let loaded=false;
           function sync(){
@@ -280,16 +278,28 @@ $cssFiles = ['base', 'buttons', 'forms', 'login', 'landing', 'layout', 'dashboar
             for(let i=from+1;i<selects.length;i++)fill(selects[i],[],labels[i-1]);
           }
           async function loadProvinces(){
-            loaded=true;retry.hidden=true;province.disabled=true;status.textContent='Memuat daftar provinsi...';
+            loaded=true;province.disabled=true;status.textContent='Memuat daftar provinsi...';
             try{const rows=await load('provinces');fill(province,rows,'Pilih provinsi');reset(0);status.textContent=rows.length+' provinsi tersedia.';}
-            catch(error){console.error('Wilayah API:',error);province.disabled=false;fill(province,[],'Gagal memuat provinsi');status.textContent='Data wilayah gagal dimuat: '+error.message;retry.hidden=false;loaded=false;}
+            catch(error){console.error('Wilayah API:',error);province.disabled=false;fill(province,[],'Gagal memuat provinsi');status.textContent='Data wilayah gagal dimuat: '+error.message;loaded=false;}
           }
-          province.addEventListener('change',async()=>{reset(0);retry.hidden=true;const code=province.selectedOptions[0]?.dataset.code;if(!code)return;status.textContent='Memuat kabupaten/kota...';try{const rows=await load('regencies',code);fill(regency,rows,'Pilih kabupaten/kota');status.textContent=rows.length+' kabupaten/kota tersedia.';}catch(error){status.textContent='Kabupaten/kota gagal dimuat: '+error.message;retry.hidden=false;}});
-          regency.addEventListener('change',async()=>{reset(1);retry.hidden=true;const code=regency.selectedOptions[0]?.dataset.code;if(!code)return;status.textContent='Memuat kecamatan...';try{const rows=await load('districts',code);fill(district,rows,'Pilih kecamatan');status.textContent=rows.length+' kecamatan tersedia.';}catch(error){status.textContent='Kecamatan gagal dimuat: '+error.message;retry.hidden=false;}});
-          district.addEventListener('change',async()=>{reset(2);retry.hidden=true;const code=district.selectedOptions[0]?.dataset.code;if(!code)return;status.textContent='Memuat desa/kelurahan...';try{const rows=await load('villages',code);fill(village,rows,'Pilih desa/kelurahan');status.textContent=rows.length+' desa/kelurahan tersedia.';}catch(error){status.textContent='Desa/kelurahan gagal dimuat: '+error.message;retry.hidden=false;}});
-          retry.addEventListener('click',loadProvinces);
+          province.addEventListener('change',async()=>{reset(0);const code=province.selectedOptions[0]?.dataset.code;if(!code)return;status.textContent='Memuat kabupaten/kota...';try{const rows=await load('regencies',code);fill(regency,rows,'Pilih kabupaten/kota');status.textContent=rows.length+' kabupaten/kota tersedia.';}catch(error){status.textContent='Kabupaten/kota gagal dimuat: '+error.message;}});
+          regency.addEventListener('change',async()=>{reset(1);const code=regency.selectedOptions[0]?.dataset.code;if(!code)return;status.textContent='Memuat kecamatan...';try{const rows=await load('districts',code);fill(district,rows,'Pilih kecamatan');status.textContent=rows.length+' kecamatan tersedia.';}catch(error){status.textContent='Kecamatan gagal dimuat: '+error.message;}});
+          district.addEventListener('change',async()=>{reset(2);const code=district.selectedOptions[0]?.dataset.code;if(!code)return;status.textContent='Memuat desa/kelurahan...';try{const rows=await load('villages',code);fill(village,rows,'Pilih desa/kelurahan');status.textContent=rows.length+' desa/kelurahan tersedia.';}catch(error){status.textContent='Desa/kelurahan gagal dimuat: '+error.message;}});
           select.addEventListener('change',sync);sync();
         })();
+      </script>
+      <script>
+        document.querySelectorAll('.password-toggle').forEach(function(button){
+          button.addEventListener('click',function(){
+            const input=document.getElementById(button.dataset.passwordTarget);
+            if(!input)return;
+            const visible=input.type==='password';
+            input.type=visible?'text':'password';
+            button.classList.toggle('is-visible',visible);
+            button.setAttribute('aria-label',visible?'Sembunyikan password':'Tampilkan password');
+            button.setAttribute('aria-pressed',visible?'true':'false');
+          });
+        });
       </script>
       <p class="tiny muted-text"><a href="index.php?page=login">Sudah punya akun? Masuk</a></p>
     <?php else: ?>
