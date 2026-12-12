@@ -810,3 +810,56 @@ h1, h2, h3, .brand, .landing-nav, .login-card h2, .topbar h1 {
 .officer-create-form label,.officer-edit-form label{display:grid;gap:6px;font-size:11px;font-weight:700}.officer-create-form input,.officer-create-form select,.officer-edit-form input,.officer-edit-form select,.admin-assign-form select{width:100%;min-height:40px;padding:9px 11px;border:1px solid #dfe8e1;border-radius:9px;background:#fff;font-size:12px}
 .officer-edit-form{display:grid;gap:9px;min-width:250px;padding:12px;margin-top:8px;border:1px solid #e1e9e2;border-radius:10px;background:#fff}.admin-assign-form{display:grid;gap:6px;min-width:170px}
 @media(max-width:700px){.officer-create-form{grid-template-columns:1fr}.officer-edit-form{min-width:210px}}
+
+
+/* Registrasi Kepala Desa: lebar field SK dan kontrol tampil/sembunyi password */
+.register-form #data-desa > label.field-wide {
+  grid-column: 1 / -1;
+}
+.register-form .password-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+.register-form .password-field input {
+  width: 100%;
+  min-width: 0;
+  padding-right: 46px;
+}
+.register-form .password-toggle {
+  position: absolute;
+  right: 7px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #64746a;
+  cursor: pointer;
+}
+.register-form .password-toggle:hover {
+  background: #edf4ef;
+  color: #315d45;
+}
+.register-form .password-toggle svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.register-form .password-toggle .icon-eye-off,
+.register-form .password-toggle.is-visible .icon-eye {
+  display: none;
+}
+.register-form .password-toggle.is-visible .icon-eye-off {
+  display: block;
+}
