@@ -829,19 +829,21 @@ h1, h2, h3, .brand, .landing-nav, .login-card h2, .topbar h1 {
 }
 .register-form .password-toggle {
   position: absolute;
-  right: 7px;
+  z-index: 2;
+  right: 10px;
   top: 50%;
   transform: translateY(-50%);
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: 50%;
   background: transparent;
   color: #64746a;
   cursor: pointer;
+  flex: 0 0 32px;
 }
 .register-form .password-toggle:hover {
   background: #edf4ef;
@@ -862,4 +864,13 @@ h1, h2, h3, .brand, .landing-nav, .login-card h2, .topbar h1 {
 }
 .register-form .password-toggle.is-visible .icon-eye-off {
   display: block;
+}
+
+.register-form .password-field input {
+  box-sizing: border-box;
+  padding-right: 48px;
+}
+.register-form .password-toggle:focus-visible {
+  outline: 2px solid #6b8d78;
+  outline-offset: 1px;
 }
