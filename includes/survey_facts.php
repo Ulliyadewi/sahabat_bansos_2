@@ -1,4 +1,3 @@
-
 <?php
 /**
  * survey_facts.php
