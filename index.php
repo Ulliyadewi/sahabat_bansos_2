@@ -38,6 +38,7 @@ require_once __DIR__ . '/includes/helpers.php';
 
 // 3. Repository dimuat sebelum page_data dan fungsi analisis.
 require_once __DIR__ . '/includes/repository.php';
+require_once __DIR__ . '/includes/notifications.php';
 
 // 4. Fungsi pemetaan jawaban survei, perhitungan skor, dan prioritas.
 //    priority_assistance_status() dan priority_explanation() didefinisikan di sini.
