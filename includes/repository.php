@@ -1062,7 +1062,9 @@ if (!function_exists('issue_result_document')) {
             'id_hasil' => $analysisId,
             'id_penerbit' => $issuerId > 0 ? $issuerId : null,
             'nomor_surat' => $letterNumber,
-            'nama_penerima' => mb_substr($recipient, 0, 100, 'UTF-8'),
+            'nama_penerima' => function_exists('mb_substr')
+                ? mb_substr($recipient, 0, 100, 'UTF-8')
+                : substr($recipient, 0, 100),
             'alamat_penerima' => $address !== '' ? $address : null,
             'kode_pengajuan' => $applicationCode !== '' ? $applicationCode : null,
             'hasil_prioritas' => $priorityCode,
