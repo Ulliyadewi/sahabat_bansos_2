@@ -918,6 +918,170 @@ if (!function_exists('get_document')) {
     }
 }
 
+/**
+ * Menerbitkan surat hasil verifikasi dan menyimpan snapshot data.
+ *
+ * Dipanggil di dalam transaksi oleh proses persetujuan maupun
+ * penerbitan dokumen manual. Tidak mengubah hasil analisis atau
+ * struktur database.
+ */
+if (!function_exists('issue_result_document')) {
+    function issue_result_document(
+        PDO $pdo,
+        array $application,
+        array $analysis,
+        array $issuer
+    ): int {
+        $applicationId = (int) ($application['id_permohonan'] ?? 0);
+        $analysisId = (int) ($analysis['id_hasil'] ?? 0);
+
+        if ($applicationId <= 0 || $analysisId <= 0) {
+            throw new RuntimeException('Data permohonan atau hasil analisis tidak valid untuk penerbitan surat.');
+        }
+
+        if (($analysis['status_analisis'] ?? '') !== 'terverifikasi') {
+            throw new RuntimeException('Surat hanya dapat diterbitkan untuk hasil analisis yang sudah terverifikasi.');
+        }
+
+        // Cegah penerbitan ganda untuk hasil analisis yang sama.
+        $existing = $pdo->prepare(
+            'SELECT id_dokumen
+             FROM public.dokumen_pemberitahuan
+             WHERE id_hasil = ?
+             LIMIT 1'
+        );
+        $existing->execute([$analysisId]);
+        $existingId = $existing->fetchColumn();
+
+        if ($existingId !== false) {
+            return (int) $existingId;
+        }
+
+        $priorityCode = trim((string) ($analysis['kode_prioritas'] ?? ''));
+        if ($priorityCode === '') {
+            throw new RuntimeException('Kode prioritas belum tersedia. Hasil analisis perlu diperiksa.');
+        }
+
+        $priorityInfo = function_exists('priority_assistance_status')
+            ? priority_assistance_status($priorityCode)
+            : [];
+        $priorityName = (string) ($priorityInfo['label'] ?? $priorityCode);
+
+        $recipient = trim((string) (
+            $application['nama_pemohon']
+            ?? $application['nama_akun_pemohon']
+            ?? ''
+        ));
+        if ($recipient === '') {
+            $recipient = 'Pemohon';
+        }
+
+        $address = trim((string) ($application['alamat'] ?? ''));
+        $applicationCode = trim((string) ($application['kode_pengajuan'] ?? ''));
+        if ($applicationCode === '' && function_exists('application_code')) {
+            $applicationCode = application_code(
+                $applicationId,
+                $application['tanggal_pengajuan'] ?? null
+            );
+        }
+
+        $issuerId = (int) ($issuer['id_user'] ?? 0);
+        $score = $analysis['skor_total'] ?? null;
+        $reason = trim((string) ($analysis['alasan_hasil'] ?? ''));
+
+        $recommendations = fetch_analysis_recommendations($pdo, $analysisId);
+        $recommendationSnapshot = json_encode(
+            $recommendations,
+            JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+        );
+        if ($recommendationSnapshot === false) {
+            throw new RuntimeException('Snapshot rekomendasi gagal disiapkan.');
+        }
+
+        $summary = $reason !== ''
+            ? $reason
+            : 'Hasil analisis ' . $priorityCode . ' telah diverifikasi oleh Admin/Pakar.';
+
+        if ($score !== null) {
+            $summary .= "\nSkor kerentanan: "
+                . number_format((float) $score, 2, ',', '.')
+                . ' dari 100.';
+        }
+
+        $letterBody = "Surat pemberitahuan hasil verifikasi permohonan bantuan sosial.\n"
+            . "Pemohon: " . $recipient . "\n"
+            . "Nomor pengajuan: " . ($applicationCode !== '' ? $applicationCode : '-') . "\n"
+            . "Hasil prioritas: " . $priorityCode . " - " . $priorityName . "\n"
+            . $summary;
+
+        // Nomor memuat ID permohonan dan ID hasil agar unik serta dapat dilacak.
+        $letterNumber = sprintf(
+            'SB-HV-%s-%06d-%06d',
+            date('Ymd'),
+            $applicationId,
+            $analysisId
+        );
+
+        $insert = $pdo->prepare(
+            'INSERT INTO public.dokumen_pemberitahuan (
+                id_permohonan,
+                id_hasil,
+                id_penerbit,
+                nomor_surat,
+                tanggal_terbit,
+                nama_penerima,
+                alamat_penerima,
+                kode_pengajuan,
+                hasil_prioritas,
+                nama_prioritas,
+                ringkasan_hasil,
+                rekomendasi_snapshot,
+                isi_surat,
+                status_dokumen
+            ) VALUES (
+                :id_permohonan,
+                :id_hasil,
+                :id_penerbit,
+                :nomor_surat,
+                CURRENT_TIMESTAMP,
+                :nama_penerima,
+                :alamat_penerima,
+                :kode_pengajuan,
+                :hasil_prioritas,
+                :nama_prioritas,
+                :ringkasan_hasil,
+                :rekomendasi_snapshot,
+                :isi_surat,
+                :status_dokumen
+            )
+            RETURNING id_dokumen'
+        );
+
+        $insert->execute([
+            'id_permohonan' => $applicationId,
+            'id_hasil' => $analysisId,
+            'id_penerbit' => $issuerId > 0 ? $issuerId : null,
+            'nomor_surat' => $letterNumber,
+            'nama_penerima' => mb_substr($recipient, 0, 100, 'UTF-8'),
+            'alamat_penerima' => $address !== '' ? $address : null,
+            'kode_pengajuan' => $applicationCode !== '' ? $applicationCode : null,
+            'hasil_prioritas' => $priorityCode,
+            'nama_prioritas' => $priorityName,
+            'ringkasan_hasil' => $summary,
+            'rekomendasi_snapshot' => $recommendationSnapshot,
+            'isi_surat' => $letterBody,
+            'status_dokumen' => 'terbit',
+        ]);
+
+        $documentId = $insert->fetchColumn();
+        if (!$documentId) {
+            throw new RuntimeException('Dokumen hasil gagal disimpan ke database.');
+        }
+
+        return (int) $documentId;
+    }
+}
+
 /* ============================================================
    MANAJEMEN PETUGAS DAN WILAYAH KEPALA DESA
    ============================================================ */
