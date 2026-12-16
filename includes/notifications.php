@@ -319,3 +319,108 @@ function count_unread_notifications(PDO $pdo, int $userId): int
         return 0;
     }
 }
+
+/**
+ * Mengirim notifikasi kepada pihak yang terkait dengan permohonan.
+ *
+ * Jika tabel notifications belum tersedia atau skemanya tidak dikenali,
+ * fungsi ini tidak menggagalkan proses utama persetujuan permohonan.
+ */
+if (!function_exists('notify_application_parties')) {
+    function notify_application_parties(
+        PDO $pdo,
+        array $application,
+        string $title,
+        string $message,
+        ?string $url = null,
+        string $type = 'info'
+    ): int {
+        $schema = get_notification_schema($pdo);
+        if (!$schema) {
+            return 0;
+        }
+
+        $recipients = array_values(array_unique(array_filter([
+            (int) ($application['id_user'] ?? 0),
+            (int) ($application['id_user_pemohon'] ?? 0),
+            (int) ($application['id_petugas'] ?? 0),
+        ], static fn (int $id): bool => $id > 0)));
+
+        if (!$recipients) {
+            return 0;
+        }
+
+        $columns = $schema['columns'];
+        $values = [];
+        $params = [];
+
+        $addColumn = static function (string $column, string $placeholder, $value) use (&$columns, &$values, &$params): void {
+            if (in_array($column, $columns, true)) {
+                $values[] = notification_quote_identifier($column);
+                $params[$placeholder] = $value;
+            }
+        };
+
+        $userColumn = $schema['user'];
+        $titleColumn = $schema['title'];
+        $messageColumn = $schema['message'];
+
+        if (!$userColumn || !$titleColumn || !$messageColumn) {
+            error_log('[NOTIFICATIONS] Kolom penerima, judul, atau pesan tidak lengkap; notifikasi dilewati.');
+            return 0;
+        }
+
+        $addColumn($userColumn, ':recipient', null);
+        $addColumn($titleColumn, ':title', $title);
+        $addColumn($messageColumn, ':message', $message);
+
+        if ($schema['created']) {
+            $addColumn($schema['created'], ':created_at', date('Y-m-d H:i:s'));
+        }
+
+        // Isi kolom opsional hanya jika memang tersedia pada tabel.
+        foreach (['url', 'link', 'action_url', 'tautan'] as $candidate) {
+            if (in_array($candidate, $columns, true) && $url !== null) {
+                $addColumn($candidate, ':url', $url);
+                break;
+            }
+        }
+
+        foreach (['type', 'tipe', 'jenis', 'kategori'] as $candidate) {
+            if (in_array($candidate, $columns, true)) {
+                $addColumn($candidate, ':type', $type);
+                break;
+            }
+        }
+
+        if ($schema['read']) {
+            $readColumn = $schema['read'];
+            if (in_array($readColumn, ['read_at', 'tanggal_dibaca', 'waktu_dibaca'], true)) {
+                $addColumn($readColumn, ':read_value', null);
+            } else {
+                $addColumn($readColumn, ':read_value', false);
+            }
+        }
+
+        $quotedColumns = implode(', ', $values);
+        $placeholders = implode(', ', array_keys($params));
+        $sql = 'INSERT INTO public.notifications (' . $quotedColumns . ') VALUES (' . $placeholders . ')';
+
+        $inserted = 0;
+        try {
+            $stmt = $pdo->prepare($sql);
+            foreach ($recipients as $recipientId) {
+                $rowParams = $params;
+                $rowParams[':recipient'] = $recipientId;
+                $stmt->execute($rowParams);
+                $inserted++;
+            }
+        } catch (Throwable $e) {
+            // Notifikasi bersifat pendukung; jangan membatalkan verifikasi hasil.
+            error_log('[NOTIFICATIONS] Gagal menyimpan notifikasi: ' . $e->getMessage());
+        }
+
+        return $inserted;
+    }
+}
+
